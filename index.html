@@ -142,6 +142,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
  #bottomNav button.on{background:var(--soft);color:var(--accent);font-weight:800}
  .days{top:74px}
 }
+/* menu on top, as Kiam asked */
+@media (max-width:640px){
+ body{padding-bottom:0}
+ #bottomNav{display:none!important}
+ header nav{display:flex;width:100%;flex-wrap:wrap;overflow:visible;gap:6px;padding-bottom:2px}
+ header nav button{flex:1 1 30%;min-height:44px;padding:9px 6px;font-size:14px;text-align:center}
+ header nav button.rules-link{flex:2 1 62%}
+ .days{top:176px}
+}
 </style>
 </head>
 <body>
