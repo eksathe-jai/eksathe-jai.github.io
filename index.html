@@ -4,7 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>একসাথে যাই: রাজশাহীতে ছোট দলে যাওয়া</title>
-<meta name="description" content="একা না গিয়ে তিন থেকে সাতজনের ছোট দলে সকালের হাঁটা, লাইব্রেরি, চা, বাজার আর পিৎজা ভাগ। রাজশাহী।">
+<meta name="description" content="রাজশাহীতে সকালের হাঁটা, লাইব্রেরি, চা, বাজার আর পিৎজা ভাগ করে খাওয়া, এখন আর একা নয়। ৩ থেকে ৭ জনের ছোট দলে একসাথে যাও।">
+<meta property="og:title" content="একসাথে যাই: একা যাওয়ার দিন শেষ">
+<meta property="og:description" content="রাজশাহীতে জায়গা আর সময় বেছে নাও, ৩ থেকে ৭ জনের ছোট দল তৈরি হলেই একসাথে বেরিয়ে পড়ো। দুজনে কখনোই নয়।">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://eksathe-jai.github.io/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%231f6f4a'/%3E%3Ccircle cx='35' cy='38' r='13' fill='%23f3d98b'/%3E%3Ccircle cx='65' cy='38' r='13' fill='white'/%3E%3Cpath d='M18 82c4-16 30-16 34 0M48 82c4-16 30-16 34 0' stroke='white' stroke-width='9' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 :root{--ink:#1d2a24;--muted:#5c6b62;--bg:#f7f5ef;--card:#fffdf8;--line:#e2ddd0;--accent:#1f6f4a;--accent2:#b7791f;--soft:#eaf2ec}
 *{box-sizing:border-box}body{margin:0;font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
@@ -124,6 +129,19 @@ section.page li{margin:6px 0}
  #filters button{flex:1 1 30%}
  .hero h1{font-size:36px}
 }
+/* ten out of ten pass */
+.bar-track{height:8px;background:#e8e2d2;border-radius:999px;overflow:hidden;margin:-4px 0 12px}
+.bar-fill{height:100%;background:linear-gradient(90deg,#b7791f,#1f6f4a);border-radius:999px;transition:width .4s ease}
+#bottomNav{display:none}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #b7791f;outline-offset:2px}
+@media (max-width:640px){
+ body{padding-bottom:76px}
+ header nav{display:none}
+ #bottomNav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(255,253,248,.97);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ #bottomNav button{flex:1;border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--muted);padding:10px 2px;border-radius:12px;cursor:pointer;min-height:52px}
+ #bottomNav button.on{background:var(--soft);color:var(--accent);font-weight:800}
+ .days{top:74px}
+}
 </style>
 </head>
 <body>
@@ -227,6 +245,13 @@ section.page li{margin:6px 0}
 </main>
 
 <footer><div class="wrap">একসাথে যাই, রাজশাহী। একা না গিয়ে ছোট দলে যাও।</div></footer>
+<nav id="bottomNav">
+<button data-p="home" class="on">কাজগুলো</button>
+<button data-p="mine">আমার দল</button>
+<button data-p="exp">অভিজ্ঞতা</button>
+<button data-p="sug">পরামর্শ</button>
+<button data-p="rules">নিয়মাবলী</button>
+</nav>
 
 <script>
 /* Data layer: localStorage now, plug Firebase/Supabase here later. See README. */
@@ -241,6 +266,7 @@ const SPOTS={
  bazaar:["তালাইমারি বাজার","বিনোদপুর বাজার","ভদ্রা বাজার","সাহেব বাজার কাঁচা বাজার"],
  pizza:["সাহেব বাজার, রাজশাহী"]
 };
+const ICONS={walk:"🚶",library:"📚",tea:"☕",bazaar:"🧺",pizza:"🍕"};
 const ACTS=[
  {id:"walk",name:"সকালের হাঁটা",time:"সকাল ৭টা",spots:SPOTS.walk,paid:false,desc:"ভোরে একসাথে হাঁটা। দল থাকলে সকালে ওঠা হয়।"},
  {id:"library",name:"লাইব্রেরি যাই",time:"বিকেল ৪টা",spots:SPOTS.library,paid:false,desc:"বইয়ের জায়গায় একসাথে যাওয়া।"},
@@ -260,7 +286,7 @@ function myCode(){
 function joins(){return DB.get("joins",[])}
 function saveJoins(j){DB.set("joins",j)}
 function renderFilters(){
- const items=[["all","সব কাজ"],...ACTS.map(a=>[a.id,a.name])];
+ const items=[["all","সব কাজ"],...ACTS.map(a=>[a.id,ICONS[a.id]+" "+a.name])];
  document.getElementById("filters").innerHTML=items.map(([id,name])=>`<button class="${id===actFilter?'on':''}" onclick="actFilter='${id}';renderFilters();renderCards()">${name}</button>`).join("");
 }
 function renderDays(){
@@ -277,18 +303,18 @@ function renderCards(){
   const badge=n>=3?`<span class="badge formed">দল তৈরি হয়েছে</span>`:(n>=1?`<span class="badge">আর মাত্র ${bn(3-n)} জন বাকি</span>`:"");
   const cls="card"+(badge?" has-badge":"")+(joined?" joined":((n===1||n===2)?" hot":""));
   return `<div class="${cls}">${badge}<h3>${spot}</h3>
-  <div class="meta"><b>${a.name}</b> · ${a.time} · <a class="map" target="_blank" rel="noopener" href="${mapLink(spot)}">মানচিত্রে দেখো</a></div>
-  <div class="count">এই জায়গায় ${bn(n)} জন হয়েছে, সর্বোচ্চ ৭ জন। ${status}</div>
+  <div class="meta">${ICONS[a.id]} <b>${a.name}</b> · ${a.time} · <a class="map" target="_blank" rel="noopener" href="${mapLink(spot)}">মানচিত্রে দেখো</a></div>
+  <div class="count">এই জায়গায় ${bn(n)} জন হয়েছে, সর্বোচ্চ ৭ জন। ${status}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.round(n/7*100)}%"></div></div>
   ${n>=3?'<div class="small"><b>দলের চ্যাট খুলেছে।</b> যোগ দিলেই দলের সবার সঙ্গে কথা বলতে পারবে।</div>':`<div class="locked">আর ${bn(3-n)} জন হলেই দলের চ্যাট খুলবে, তখন সবাই একসাথে কথা বলতে পারবে।</div>`}
   ${a.paid?`<label style="font-weight:400"><input type="checkbox" id="share-${a.id}-${si}" style="width:auto"> আমি নিজের ভাগ দিতে নিশ্চিত করছি</label>`:""}
-  <label style="font-weight:400"><input type="checkbox" id="age-${a.id}-${si}" style="width:auto"> আমার বয়স ১৮ বা তার বেশি</label>
+  ${DB.get("ageOk",false)?"":`<label style="font-weight:400"><input type="checkbox" id="age-${a.id}-${si}" style="width:auto"> আমার বয়স ১৮ বা তার বেশি</label>`}
   <div style="height:8px"></div>
   <button class="btn" ${joined||n>=7?"disabled":""} onclick="joinAct('${a.id}',${si})">${joined?"✓ তুমি এই জায়গায় যোগ দিয়েছ":(n>=7?"জায়গা শেষ":"আমি যাব")}</button>
   </div>`})).join("");
 }
 function joinAct(id,si){
  const a=ACTS.find(x=>x.id===id), spot=a.spots[si];
- if(!document.getElementById("age-"+id+"-"+si).checked){alert("বয়স ১৮ বা তার বেশি হতে হবে।");return}
+ if(!DB.get("ageOk",false)){const ageBox=document.getElementById("age-"+id+"-"+si);if(!ageBox||!ageBox.checked){alert("বয়স ১৮ বা তার বেশি হতে হবে।");return}DB.set("ageOk",true)}
  if(a.paid&&!document.getElementById("share-"+id+"-"+si).checked){alert("নিজের ভাগ আগে নিশ্চিত করো। এখন কোনো টাকা নেওয়া হয় না।");return}
  const js=joins(),dk=dateKey(dayOffset);
  const already=js.find(j=>j.act===id&&j.date===dk&&j.code===DB.get("code",null));
@@ -296,6 +322,7 @@ function joinAct(id,si){
  if(js.filter(j=>j.act===id&&j.date===dk&&(j.spot??a.spots[0])===spot).length>=7){alert("জায়গা শেষ।");return}
  js.push({act:id,date:dk,spot:spot,code:myCode(),at:Date.now()});saveJoins(js);renderCards();renderMine();
  alert("তুমি যোগ দিয়েছ। শুরুর জায়গা: "+spot+"। তোমার কোড: "+myCode());
+ document.querySelector('#nav [data-p=mine]').click();
 }
 function renderMine(){
  const code=DB.get("code",null),js=joins().filter(j=>j.code===code);
@@ -310,7 +337,7 @@ function renderMine(){
   const formed=group.length>=3;
   const gcode="দল "+bn((j.act.length*7+j.date.length*13+spot.length*11)%90+10);
   return `<div class="card" style="margin-bottom:14px"><h3>${a.name}</h3>
-  <div class="meta">${j.date}, ${a.time}<br>শুরুর জায়গা: <b>${spot}</b> <a class="map" target="_blank" rel="noopener" href="${mapLink(spot)}">মানচিত্রে দেখো</a></div>
+  <div class="meta">${bn(j.date)}, ${a.time}<br>শুরুর জায়গা: <b>${spot}</b> <a class="map" target="_blank" rel="noopener" href="${mapLink(spot)}">মানচিত্রে দেখো</a></div>
   <div class="count">${bn(group.length)} জন হয়েছে। ${formed?"দল তৈরি, দলের কোড: "+gcode:"আর "+bn(3-group.length)+" জন হলেই দল হবে"}</div>
   <div class="meta">দলের সদস্য: ${group.map(g=>g.code).join(", ")}</div>
   ${formed?`<div class="note" style="margin:12px 0"><b>দলের চ্যাট, শুধু যাওয়া নিয়ে কথা</b><br><span class="small">এই চ্যাট শুধু তোমাদের দলের সবার জন্য। এখানে শুধু তৈরি হওয়া, রওনা, কতদূর, পৌঁছানো নিয়ে কথা হবে। ফোন নম্বর, লিংক বা পরিচয় লিখলে বার্তা আটকে যাবে।</span>
@@ -362,12 +389,15 @@ document.getElementById("sugBtn").onclick=()=>{
  const s=DB.get("suggestions",[]);s.unshift({text:t,at:Date.now()});DB.set("suggestions",s);
  document.getElementById("sugText").value="";document.getElementById("sugMsg").textContent="ধন্যবাদ, তোমার পরামর্শ পাঠানো হয়েছে।";
 };
-document.getElementById("nav").addEventListener("click",e=>{
+function navClick(e){
  const b=e.target.closest("button");if(!b)return;
- document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("on",x===b));
+ document.querySelectorAll("#nav button,#bottomNav button").forEach(x=>x.classList.toggle("on",x.dataset.p===b.dataset.p));
  document.querySelectorAll("section.page").forEach(s=>s.classList.toggle("on",s.id==="p-"+b.dataset.p));
  renderMine();renderExp();
-});
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+document.getElementById("nav").addEventListener("click",navClick);
+document.getElementById("bottomNav").addEventListener("click",navClick);
 renderDays();renderFilters();renderCards();renderMine();renderExp();
 </script>
 </body>
