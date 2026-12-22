@@ -51,6 +51,12 @@ ul{padding-left:20px}
 footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);font-size:14px}
 .preset{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .preset button{font:inherit;border:1px solid var(--accent);color:var(--accent);background:none;border-radius:999px;padding:7px 14px;cursor:pointer}
+.chatlog{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;max-height:240px;overflow-y:auto}
+.chatlog .msg{margin:6px 0;font-size:15px}
+.chatlog .msg b{color:var(--accent)}
+.chatrow{display:flex;gap:8px;margin-top:8px}
+.chatrow input{flex:1}
+.chatrow button{flex:0 0 auto;width:auto;padding:11px 18px}
 code.big{font-size:20px;font-weight:800;color:var(--accent)}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @media (max-width:640px){
@@ -187,7 +193,7 @@ header{background:rgba(255,253,248,.92);backdrop-filter:blur(10px)}
 <h3>নিষেধ</h3>
 <ul>
 <li>এটা ডেটিংয়ের জায়গা নয়। কারো ছবি, বয়স বা ছেলে না মেয়ে, এসব আগে জানানো বা জানতে চাওয়া যাবে না।</li>
-<li>নিজে লিখে চ্যাট করা যাবে না। দল তৈরি হলে শুধু যাওয়া নিয়ে তৈরি বার্তা পাঠানো যাবে, যেমন আমি তৈরি, পথে আছি, আর ৫ মিনিট লাগবে, আমি পৌঁছেছি, কোথায় দাঁড়িয়ে আছো। অন্য বিষয়ে কথা, পরিচয় জানতে চাওয়া বা নিজে লিখে চ্যাট করা যাবে না।</li>
+<li>চ্যাট শুধু দল তৈরি হওয়ার পর খুলবে, আর শুধু সেই দলের সবাই একসাথে কথা বলতে পারবে। আলাদা করে একজন আরেকজনের সঙ্গে চ্যাট করা যাবে না, দল তৈরি না হলেও চ্যাট করা যাবে না। চ্যাটে শুধু যাওয়া নিয়ে কথা হবে, যেমন তৈরি হওয়া, রওনা, কতদূর, পৌঁছানো। ফোন নম্বর, লিংক, ফেসবুক বা হোয়াটসঅ্যাপের ঠিকানা, নাম বা ছেলে না মেয়ে জানতে চাওয়া যাবে না, এসব লিখলে বার্তা আটকে যাবে।</li>
 <li>ফোন নম্বর, লিংক বা ব্যক্তিগত তথ্য দেওয়া যাবে না।</li>
 <li>কারো সঙ্গে খারাপ আচরণ করলে রিপোর্ট ও ব্লক করা যাবে, রেটিং কমবে, দলে সুযোগ কমবে।</li>
 </ul>
@@ -283,16 +289,26 @@ function renderMine(){
   <div class="meta">${j.date}, ${a.time}<br>শুরুর জায়গা: <b>${spot}</b> <a class="map" target="_blank" rel="noopener" href="${mapLink(spot)}">মানচিত্রে দেখো</a></div>
   <div class="count">${bn(group.length)} জন হয়েছে। ${formed?"দল তৈরি, দলের কোড: "+gcode:"আর "+bn(3-group.length)+" জন হলেই দল হবে"}</div>
   <div class="meta">দলের সদস্য: ${group.map(g=>g.code).join(", ")}</div>
-  ${formed?`<div class="note" style="margin:12px 0"><b>শুধু যাওয়া নিয়ে কথা</b><br><span class="small">এখানে শুধু তৈরি হওয়া, রওনা, কতদূর, পৌঁছানো নিয়ে কথা হবে। অন্য কোনো বিষয়ে কথা নয়, পরিচয় জানতে চাওয়া নয়। নিজে লিখে পাঠানো যায় না, নিচের তৈরি বার্তাগুলোই শুধু পাঠানো যাবে।</span>
-  <div class="preset">${["আমি তৈরি","বাসা থেকে বের হচ্ছি","পথে আছি","আর ৫ মিনিট লাগবে","আর ১০ মিনিট লাগবে","আমি পৌঁছেছি","কোথায় দাঁড়িয়ে আছো","আমি অপেক্ষা করছি","জরুরি কারণে আসতে পারব না"].map(m=>`<button onclick="preset('${m}')">${m}</button>`).join("")}</div>
-  ${DB.get("msgs",[]).slice(-5).map(x=>`<div class="small">${x.code}: ${x.m}</div>`).join("")}</div>
+  ${formed?`<div class="note" style="margin:12px 0"><b>দলের চ্যাট, শুধু যাওয়া নিয়ে কথা</b><br><span class="small">এই চ্যাট শুধু তোমাদের দলের সবার জন্য। এখানে শুধু তৈরি হওয়া, রওনা, কতদূর, পৌঁছানো নিয়ে কথা হবে। ফোন নম্বর, লিংক বা পরিচয় লিখলে বার্তা আটকে যাবে।</span>
+  <div class="chatlog">${DB.get("msgs",[]).filter(x=>x.act===j.act&&x.date===j.date&&x.spot===spot).slice(-30).map(x=>`<div class="msg"><b>${x.code}:</b> ${x.m}</div>`).join("")||'<div class="small">এখনো কেউ কিছু লেখেনি। প্রথম বার্তাটা তুমিই পাঠাও।</div>'}</div>
+  <div class="preset">${["আমি তৈরি","বাসা থেকে বের হচ্ছি","পথে আছি","আর ৫ মিনিট লাগবে","আর ১০ মিনিট লাগবে","আমি পৌঁছেছি","কোথায় দাঁড়িয়ে আছো","আমি অপেক্ষা করছি","জরুরি কারণে আসতে পারব না"].map(m=>`<button onclick="preset('${m}','${j.act}','${j.date}',${a.spots.indexOf(spot)})">${m}</button>`).join("")}</div>
+  <div class="chatrow"><input id="chat-${j.act}-${j.date}-${a.spots.indexOf(spot)}" maxlength="200" placeholder="যাওয়া নিয়ে লেখো, যেমন আমি গেটের সামনে আছি" onkeydown="if(event.key==='Enter')sendChat('${j.act}','${j.date}',${a.spots.indexOf(spot)})"><button class="btn" onclick="sendChat('${j.act}','${j.date}',${a.spots.indexOf(spot)})">পাঠাও</button></div></div>
   <button class="btn ghost" onclick="checkIn('${j.act}','${j.date}')">চেক-ইন: আমি পৌঁছেছি</button><div style="height:8px"></div>
   <button class="btn ghost" onclick="checkOut('${j.act}','${j.date}')">চেক-আউট: শেষ হয়েছে</button>`:""}
   <div style="height:8px"></div>
   <button class="btn ghost" onclick="leaveAct('${j.act}','${j.date}')">দল থেকে সরে যাও</button></div>`}).join("");
  document.getElementById("mineBox").innerHTML=h;
 }
-function preset(m){const msgs=DB.get("msgs",[]);msgs.push({m,at:Date.now(),code:myCode()});DB.set("msgs",msgs);renderMine()}
+function pushMsg(m,act,date,si){const a=ACTS.find(x=>x.id===act);const msgs=DB.get("msgs",[]);msgs.push({m,act,date,spot:a.spots[si],at:Date.now(),code:myCode()});DB.set("msgs",msgs);renderMine()}
+function preset(m,act,date,si){pushMsg(m,act,date,si)}
+function sendChat(act,date,si){
+ const box=document.getElementById("chat-"+act+"-"+date+"-"+si);
+ const t=box.value.trim();if(!t)return;
+ const digits=t.replace(/[^0-9০-৯]/g,"");
+ const banned=/(https?:|www\.|\.com|\.bd|facebook|whatsapp|instagram|telegram|messenger|ফেসবুক|হোয়াটসঅ্যাপ|ইনস্টাগ্রাম|তোমার নাম|আমার নাম|ছেলে না মেয়ে|মেয়ে না ছেলে|বয়স কত|কোথায় থাকো|বাসা কোথায়)/i;
+ if(digits.length>=7||banned.test(t)){alert("এই বার্তা পাঠানো যাবে না। ফোন নম্বর, লিংক বা পরিচয় দেওয়া যাবে না। শুধু যাওয়া নিয়ে লেখো।");return}
+ pushMsg(t.replace(/</g,"&lt;"),act,date,si);
+}
 function checkIn(act,date){const c=DB.get("checkins",[]);c.push({act,date,code:myCode(),start:Date.now()});DB.set("checkins",c);alert("চেক-ইন হয়েছে। শুরু সময়ের হিসাব রাখা হয়েছে।")}
 function checkOut(act,date){
  const c=DB.get("checkins",[]);const r=c.find(x=>x.act===act&&x.date===date&&x.code===myCode()&&!x.end);
