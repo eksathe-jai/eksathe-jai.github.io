@@ -323,12 +323,16 @@ footer{padding:24px 0}
 <button data-p="rules">নিয়মাবলী</button>
 </nav>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics-compat.js"></script>
 <script>
 /* Data layer: localStorage now, plug Firebase/Supabase here later. See README. */
 const DB={
  get(k,d){try{return JSON.parse(localStorage.getItem("ej_"+k))??d}catch(e){return d}},
  set(k,v){localStorage.setItem("ej_"+k,JSON.stringify(v))}
 };
+const REMOTE={joins:null,msgs:null,exp:null};
 const SPOTS={
  walk:["রাজশাহী বিশ্ববিদ্যালয় কাজলা গেট","তালাইমারি মোড় পুলিশ বক্স","ভদ্রা মোড়","বাটার মোড়"],
  library:["বাতিঘর রাজশাহী","পাণ্ডুলিপি লাইব্রেরি, বাটার মোড়"],
@@ -353,7 +357,14 @@ function myCode(){
  if(!c){const w=["পদ্মা","আম","নদী","সকাল","চা","বই","হাঁটা","মাঠ"];c=w[Math.floor(Math.random()*w.length)]+" "+bn(10+Math.floor(Math.random()*89));DB.set("code",c)}
  return c;
 }
-function joins(){return DB.get("joins",[])}
+function joins(){
+ const local=DB.get("joins",[]);
+ if(typeof REMOTE==="undefined"||!REMOTE.joins)return local;
+ const my=DB.get("code",null);
+ const key=j=>j.act+"|"+j.date+"|"+(j.spot||"")+"|"+j.code;
+ const seen=new Set(REMOTE.joins.map(key));
+ return REMOTE.joins.concat(local.filter(j=>j.code===my&&!seen.has(key(j))));
+}
 function saveJoins(j){DB.set("joins",j)}
 function renderFilters(){
  const items=[["all","সব কাজ"],...ACTS.map(a=>[a.id,ICONS[a.id]+" "+a.name])];
@@ -390,7 +401,7 @@ function joinAct(id,si){
  const already=js.find(j=>j.act===id&&j.date===dk&&j.code===DB.get("code",null));
  if(already){alert("তুমি এই কাজে ইতিমধ্যে "+(already.spot??a.spots[0])+" জায়গায় যোগ দিয়েছ। অন্য জায়গায় যেতে চাইলে আগে আমার দল থেকে সরে যাও।");return}
  if(js.filter(j=>j.act===id&&j.date===dk&&(j.spot??a.spots[0])===spot).length>=7){alert("জায়গা শেষ।");return}
- js.push({act:id,date:dk,spot:spot,code:myCode(),at:Date.now()});saveJoins(js);renderCards();renderMine();
+ const nj={act:id,date:dk,spot:spot,si:si,code:myCode(),at:Date.now()};js.push(nj);saveJoins(js);fbJoin(nj);renderCards();renderMine();
  alert("তুমি যোগ দিয়েছ। শুরুর জায়গা: "+spot+"। তোমার কোড: "+myCode());
  document.querySelector('#nav [data-p=mine]').click();
 }
@@ -411,7 +422,7 @@ function renderMine(){
   <div class="count">${bn(group.length)} জন হয়েছে। ${formed?"দল তৈরি, দলের কোড: "+gcode:"আর "+bn(3-group.length)+" জন হলেই দল হবে"}</div>
   <div class="meta">দলের সদস্য: ${group.map(g=>g.code).join(", ")}</div>
   ${formed?`<div class="note" style="margin:12px 0"><b>দলের চ্যাট, শুধু যাওয়া নিয়ে কথা</b><br><span class="small">এই চ্যাট শুধু তোমাদের দলের সবার জন্য। এখানে শুধু তৈরি হওয়া, রওনা, কতদূর, পৌঁছানো নিয়ে কথা হবে। ফোন নম্বর, লিংক বা পরিচয় লিখলে বার্তা আটকে যাবে।</span>
-  <div class="chatlog">${DB.get("msgs",[]).filter(x=>x.act===j.act&&x.date===j.date&&x.spot===spot).slice(-30).map(x=>`<div class="msg"><b>${x.code}:</b> ${x.m}</div>`).join("")||'<div class="small">এখনো কেউ কিছু লেখেনি। প্রথম বার্তাটা তুমিই পাঠাও।</div>'}</div>
+  <div class="chatlog">${allMsgs().filter(x=>x.act===j.act&&x.date===j.date&&x.spot===spot).slice(-30).map(x=>`<div class="msg"><b>${x.code}:</b> ${x.m}</div>`).join("")||'<div class="small">এখনো কেউ কিছু লেখেনি। প্রথম বার্তাটা তুমিই পাঠাও।</div>'}</div>
   <div class="preset">${["আমি তৈরি","বাসা থেকে বের হচ্ছি","পথে আছি","আর ৫ মিনিট লাগবে","আর ১০ মিনিট লাগবে","আমি পৌঁছেছি","কোথায় দাঁড়িয়ে আছো","আমি অপেক্ষা করছি","জরুরি কারণে আসতে পারব না"].map(m=>`<button onclick="preset('${m}','${j.act}','${j.date}',${a.spots.indexOf(spot)})">${m}</button>`).join("")}</div>
   <div class="chatrow"><input id="chat-${j.act}-${j.date}-${a.spots.indexOf(spot)}" maxlength="200" placeholder="যাওয়া নিয়ে লেখো, যেমন আমি গেটের সামনে আছি" onkeydown="if(event.key==='Enter')sendChat('${j.act}','${j.date}',${a.spots.indexOf(spot)})"><button class="btn" onclick="sendChat('${j.act}','${j.date}',${a.spots.indexOf(spot)})">পাঠাও</button></div></div>
   <button class="btn ghost" onclick="checkIn('${j.act}','${j.date}',${a.spots.indexOf(spot)})">চেক-ইন: আমি পৌঁছেছি</button><div style="height:8px"></div>
@@ -420,7 +431,7 @@ function renderMine(){
   <button class="btn ghost" onclick="leaveAct('${j.act}','${j.date}',${a.spots.indexOf(spot)})">দল থেকে সরে যাও</button></div>`}).join("");
  document.getElementById("mineBox").innerHTML=h;
 }
-function pushMsg(m,act,date,si){const a=ACTS.find(x=>x.id===act);const msgs=DB.get("msgs",[]);msgs.push({m,act,date,spot:a.spots[si],at:Date.now(),code:myCode()});DB.set("msgs",msgs);renderMine()}
+function pushMsg(m,act,date,si){const a=ACTS.find(x=>x.id===act);const msgs=DB.get("msgs",[]);const nm={m,act,date,spot:a.spots[si],si:si,at:Date.now(),code:myCode()};msgs.push(nm);DB.set("msgs",msgs);fbMsg(nm);renderMine()}
 function preset(m,act,date,si){pushMsg(m,act,date,si)}
 function sendChat(act,date,si){
  const box=document.getElementById("chat-"+act+"-"+date+"-"+si);
@@ -432,31 +443,31 @@ function sendChat(act,date,si){
 }
 function checkIn(act,date,si){const a=ACTS.find(x=>x.id===act),spot=a.spots[si];const c=DB.get("checkins",[]);
  if(c.some(x=>x.act===act&&x.date===date&&(x.spot??spot)===spot&&x.code===myCode()&&!x.end)){alert("তুমি ইতিমধ্যে চেক-ইন করেছ।");return}
- c.push({act,date,spot,code:myCode(),start:Date.now()});DB.set("checkins",c);alert("চেক-ইন হয়েছে। শুরু সময়ের হিসাব রাখা হয়েছে।")}
+ c.push({act,date,spot,code:myCode(),start:Date.now()});DB.set("checkins",c);fbCheck(act,date,si,"checkedInAt");alert("চেক-ইন হয়েছে। শুরু সময়ের হিসাব রাখা হয়েছে।")}
 function checkOut(act,date,si){
  const a=ACTS.find(x=>x.id===act),spot=a.spots[si];
  const c=DB.get("checkins",[]);const r=c.find(x=>x.act===act&&x.date===date&&(x.spot??spot)===spot&&x.code===myCode()&&!x.end);
  if(!r){alert("আগে চেক-ইন করো, তারপর চেক-আউট করা যাবে।");return}
- r.end=Date.now();DB.set("checkins",c)
+ r.end=Date.now();DB.set("checkins",c);fbCheck(act,date,si,"checkedOutAt");
  const s=DB.get("stats",{came:0,rating:"নতুন"});s.came+=1;s.rating=s.came>=3?"ভালো":"নতুন";DB.set("stats",s);
  alert("চেক-আউট হয়েছে। ধন্যবাদ, তোমার উপস্থিতি যোগ হয়েছে।");renderMine();
 }
-function leaveAct(act,date,si){const a=ACTS.find(x=>x.id===act),spot=a.spots[si];saveJoins(joins().filter(j=>!(j.act===act&&j.date===date&&(j.spot??a.spots[0])===spot&&j.code===myCode())));renderCards();renderMine()}
+function leaveAct(act,date,si){const a=ACTS.find(x=>x.id===act),spot=a.spots[si];saveJoins(DB.get("joins",[]).filter(j=>!(j.act===act&&j.date===date&&(j.spot??a.spots[0])===spot&&j.code===myCode())));fbLeave(act,date,si);if(typeof REMOTE!=="undefined"&&REMOTE.joins)REMOTE.joins=REMOTE.joins.filter(j=>!(j.act===act&&j.date===date&&j.spot===spot&&j.code===myCode()));renderCards();renderMine()}
 function renderExp(){
- const ex=DB.get("experiences",[]);
+ const ex=allExp();
  document.getElementById("expList").innerHTML=ex.length?ex.map(e=>`<div class="note"><b>${e.code}</b><br>${e.text}</div>`).join(""):`<p class="small">এখনো কেউ অভিজ্ঞতা লেখেনি। প্রথম দল গেলেই এখানে লেখা আসবে।</p>`;
 }
 document.getElementById("expBtn").onclick=()=>{
  const t=document.getElementById("expText").value.trim(),msg=document.getElementById("expMsg");
- if(!DB.get("checkins",[]).some(c=>c.code===DB.get("code",null))){msg.textContent="শুধু যারা সত্যিই গিয়ে চেক-ইন করেছে তারাই অভিজ্ঞতা লিখতে পারে।";return}
+ if(!DB.get("checkins",[]).some(c=>c.code===DB.get("code",null))&&!joins().some(j=>j.code===DB.get("code",null)&&j.checkedInAt)){msg.textContent="শুধু যারা সত্যিই গিয়ে চেক-ইন করেছে তারাই অভিজ্ঞতা লিখতে পারে।";return}
  if(!t)return;
  if(/(\+?880|01)[0-9]{9}|https?:\/\//.test(t)){msg.textContent="ফোন নম্বর বা লিংক লেখা যাবে না।";return}
- const ex=DB.get("experiences",[]);ex.unshift({code:myCode(),text:t.replace(/</g,"&lt;")});DB.set("experiences",ex);
+ const ex=DB.get("experiences",[]);const ne={code:myCode(),text:t.replace(/</g,"&lt;"),at:Date.now()};ex.unshift(ne);DB.set("experiences",ex);fbExp(ne);
  document.getElementById("expText").value="";msg.textContent="ধন্যবাদ, তোমার অভিজ্ঞতা যোগ হয়েছে।";renderExp();
 };
 document.getElementById("sugBtn").onclick=()=>{
  const t=document.getElementById("sugText").value.trim();if(!t)return;
- const s=DB.get("suggestions",[]);s.unshift({text:t,at:Date.now()});DB.set("suggestions",s);
+ const s=DB.get("suggestions",[]);const ns={text:t,at:Date.now()};s.unshift(ns);DB.set("suggestions",s);fbSug(ns);
  document.getElementById("sugText").value="";document.getElementById("sugMsg").textContent="ধন্যবাদ, তোমার পরামর্শ পাঠানো হয়েছে।";
 };
 function navClick(e){
@@ -469,6 +480,49 @@ function navClick(e){
 document.getElementById("nav").addEventListener("click",navClick);
 document.getElementById("bottomNav").addEventListener("click",navClick);
 renderDays();renderFilters();renderCards();renderMine();renderExp();
+/* Firebase layer: live sync when reachable, local fallback otherwise */
+let FS=null;
+function allMsgs(){
+ const local=DB.get("msgs",[]);
+ if(!REMOTE.msgs)return local;
+ const seen=new Set(REMOTE.msgs.map(x=>[x.act,x.date,x.spot,x.code,x.at,x.m].join("|")));
+ return REMOTE.msgs.concat(local.filter(x=>!seen.has([x.act,x.date,x.spot,x.code,x.at,x.m].join("|")))).sort((a,b)=>a.at-b.at);
+}
+function allExp(){
+ const local=DB.get("experiences",[]);
+ if(!REMOTE.exp)return local;
+ const seen=new Set(REMOTE.exp.map(x=>x.code+"|"+x.text));
+ return REMOTE.exp.concat(local.filter(x=>!seen.has(x.code+"|"+x.text))).sort((a,b)=>(b.at||0)-(a.at||0));
+}
+function joinDocId(j){const a=ACTS.find(x=>x.id===j.act);const si=(j.si!=null?j.si:(a?a.spots.indexOf(j.spot):0));return j.act+"_"+j.date+"_"+si+"_"+j.code}
+function fbJoin(j){if(!FS)return;const a=ACTS.find(x=>x.id===j.act);FS.collection("joins").doc(joinDocId(j)).set({act:j.act,date:j.date,spot:j.spot,si:(j.si!=null?j.si:a.spots.indexOf(j.spot)),code:j.code,at:j.at}).catch(()=>{})}
+function fbLeave(act,date,si){if(!FS)return;FS.collection("joins").doc(act+"_"+date+"_"+si+"_"+myCode()).delete().catch(()=>{})}
+function fbCheck(act,date,si,field){if(!FS)return;const u={};u[field]=Date.now();FS.collection("joins").doc(act+"_"+date+"_"+si+"_"+myCode()).update(u).catch(()=>{})}
+function fbMsg(m){if(!FS)return;FS.collection("messages").add({act:m.act,date:m.date,spot:m.spot,si:m.si,code:m.code,m:m.m,at:m.at}).catch(()=>{})}
+function fbExp(e){if(!FS)return;FS.collection("experiences").add({code:e.code,text:e.text,at:e.at}).catch(()=>{})}
+function fbSug(s){if(!FS)return;FS.collection("suggestions").add({text:s.text,at:s.at}).catch(()=>{})}
+function initFirebase(){
+ try{
+  if(typeof firebase==="undefined")return;
+  firebase.initializeApp({apiKey:"AIzaSyCi1atbRv2s7Wc_k-_Fw2b-O2hkNQSyyVQ",authDomain:"eksathe-jai.firebaseapp.com",projectId:"eksathe-jai",storageBucket:"eksathe-jai.firebasestorage.app",messagingSenderId:"944538277668",appId:"1:944538277668:web:a84826d7e12e56715f05b1",measurementId:"G-3QYQ8MMZQ9"});
+  try{firebase.analytics()}catch(e){}
+  FS=firebase.firestore();
+  FS.collection("joins").onSnapshot(snap=>{
+   REMOTE.joins=snap.docs.map(d=>d.data());
+   const today=dateKey(0),my=DB.get("code",null);
+   DB.get("joins",[]).filter(j=>j.code===my&&j.date>=today&&!REMOTE.joins.some(r=>joinDocId(r)===joinDocId(j))).forEach(fbJoin);
+   renderCards();renderMine();
+  },()=>{REMOTE.joins=null});
+  FS.collection("messages").orderBy("at").limitToLast(300).onSnapshot(snap=>{REMOTE.msgs=snap.docs.map(d=>d.data());renderMine()},()=>{REMOTE.msgs=null});
+  FS.collection("experiences").orderBy("at","desc").limit(100).onSnapshot(snap=>{REMOTE.exp=snap.docs.map(d=>d.data());renderExp()},()=>{REMOTE.exp=null});
+  if(!sessionStorage.getItem("ej_visit")){
+   sessionStorage.setItem("ej_visit","1");
+   FS.collection("visits").add({at:Date.now(),day:dateKey(0)}).catch(()=>{});
+  }
+ }catch(e){FS=null}
+}
+initFirebase();
+
 </script>
 </body>
 </html>

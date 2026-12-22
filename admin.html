@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>একসাথে যাই: হিসাব</title>
+<style>
+body{margin:0;font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;background:#f7f5ef;color:#1d2a24;line-height:1.65}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:26px;color:#1f6f4a;margin:0 0 4px}
+.small{color:#5c6b62;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin:20px 0}
+.card{background:#fffdf8;border:1px solid #e2ddd0;border-radius:16px;padding:16px}
+.card .num{font-size:34px;font-weight:800;color:#1f6f4a;line-height:1.2}
+.card .lab{font-size:14px;color:#5c6b62}
+.box{background:#fffdf8;border:1px solid #e2ddd0;border-radius:16px;padding:16px;margin:14px 0}
+.box h2{font-size:18px;margin:0 0 10px}
+ul{margin:0;padding-left:20px}
+li{margin:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>একসাথে যাই: হিসাব</h1>
+<p class="small" id="status">তথ্য আসছে...</p>
+<div class="grid" id="cards"></div>
+<div class="box"><h2>সবচেয়ে জনপ্রিয় জায়গা</h2><ul id="spots"></ul></div>
+<div class="box"><h2>সাম্প্রতিক পরামর্শ</h2><ul id="sugs"></ul></div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
+firebase.initializeApp({apiKey:"AIzaSyCi1atbRv2s7Wc_k-_Fw2b-O2hkNQSyyVQ",authDomain:"eksathe-jai.firebaseapp.com",projectId:"eksathe-jai",storageBucket:"eksathe-jai.firebasestorage.app",messagingSenderId:"944538277668",appId:"1:944538277668:web:a84826d7e12e56715f05b1",measurementId:"G-3QYQ8MMZQ9"});
+const FS=firebase.firestore();
+function esc(t){return String(t).replace(/</g,"&lt;")}
+async function load(){
+ try{
+  const [visits,joins,sugs]=await Promise.all([
+   FS.collection("visits").get(),
+   FS.collection("joins").get(),
+   FS.collection("suggestions").orderBy("at","desc").limit(20).get()
+  ]);
+  const js=joins.docs.map(d=>d.data());
+  const groups={};
+  js.forEach(j=>{const k=j.act+"|"+j.date+"|"+j.spot;groups[k]=(groups[k]||0)+1});
+  const formed=Object.values(groups).filter(n=>n>=3).length;
+  const came=js.filter(j=>j.checkedInAt).length;
+  const notCame=js.filter(j=>!j.checkedInAt).length;
+  const cards=[
+   [visits.size,"মোট ভিজিট"],
+   [js.length,"মোট যোগ দেওয়া"],
+   [formed,"তৈরি হওয়া দল"],
+   [came,"চেক-ইন করেছে, এসেছে"],
+   [notCame,"চেক-ইন করেনি"]
+  ];
+  document.getElementById("cards").innerHTML=cards.map(c=>`<div class="card"><div class="num">${bn(c[0])}</div><div class="lab">${c[1]}</div></div>`).join("");
+  const spotCount={};
+  js.forEach(j=>{spotCount[j.spot]=(spotCount[j.spot]||0)+1});
+  const top=Object.entries(spotCount).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  document.getElementById("spots").innerHTML=top.length?top.map(s=>`<li>${esc(s[0])}: ${bn(s[1])} জন</li>`).join(""):"<li>এখনো কেউ যোগ দেয়নি।</li>";
+  const sg=sugs.docs.map(d=>d.data());
+  document.getElementById("sugs").innerHTML=sg.length?sg.map(s=>`<li>${esc(s.text)}</li>`).join(""):"<li>এখনো কোনো পরামর্শ আসেনি।</li>";
+  document.getElementById("status").textContent="সব হিসাব সরাসরি database থেকে এসেছে। পৃষ্ঠাটা refresh করলে নতুন হিসাব দেখাবে।";
+ }catch(e){
+  document.getElementById("status").textContent="তথ্য আনা যাচ্ছে না। Firestore-এর নিয়ম এখনো চালু করা হয়নি, অথবা ইন্টারনেটে সমস্যা আছে। নিয়ম চালু হলেই এখানে হিসাব দেখাবে।";
+ }
+}
+load();
+</script>
+</body>
+</html>
