@@ -108,6 +108,22 @@ header{background:rgba(255,253,248,.92);backdrop-filter:blur(10px)}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:640px){.hero{padding:34px 0 8px}.hero h1{font-size:38px}.hero p{font-size:17px}.card{border-radius:18px}}
+/* senior design audit fixes */
+.hero h1{line-height:1.3}
+#filters{position:static;margin:0 0 6px}
+#filters button{flex:0 0 auto;min-height:44px;padding:8px 16px;font-size:15px}
+.card .badge{position:static;display:inline-block;margin-bottom:10px}
+.card.has-badge h3{padding-right:0}
+.locked{font-size:14px;padding:8px 12px}
+.card label{font-size:15px;margin:10px 0 4px}
+section.page li{margin:6px 0}
+@media (max-width:640px){
+ .logo{font-size:24px;padding:6px 14px 8px}
+ nav button{min-height:44px;padding:10px 14px;font-size:15px}
+ .days{top:118px}
+ #filters button{flex:1 1 30%}
+ .hero h1{font-size:36px}
+}
 </style>
 </head>
 <body>
@@ -127,9 +143,8 @@ header{background:rgba(255,253,248,.92);backdrop-filter:blur(10px)}
 <span class="eyebrow">একা যাওয়ার দিন শেষ</span>
 <h1>একা না গিয়ে<br><em>ছোট দলে যাও</em></h1>
 <p>রাজশাহীতে সকালের হাঁটা, লাইব্রেরি, চা, বাজার আর পিৎজা ভাগ করে খাওয়া, এখন আর একা নয়। জায়গা আর সময় বেছে নাও, ৩ থেকে ৭ জনের ছোট দল তৈরি হলেই একসাথে বেরিয়ে পড়ো।</p>
-<p style="margin-top:10px;font-size:15px;font-weight:700;color:var(--teal)">দল হয় শুধু ৩ থেকে ৭ জনে, দুজনে কখনোই নয়।</p>
+<p style="margin-top:10px;font-size:15px;font-weight:700;color:var(--accent)">দল হয় শুধু ৩ থেকে ৭ জনে, দুজনে কখনোই নয়।</p>
 <div class="strip">
-<span class="pill">কমপক্ষে ৩ জন, সর্বোচ্চ ৭ জন</span>
 <span class="pill">ছবি, বয়স, পরিচয় আগে দেখা যাবে না</span>
 <span class="pill">তোমার কোডই তোমার পরিচয়</span>
 </div>
@@ -158,8 +173,8 @@ header{background:rgba(255,253,248,.92);backdrop-filter:blur(10px)}
 </section>
 
 <section class="page" id="p-sug">
-<h2>আপনার পরামর্শ আমাদের প্রতি</h2>
-<p class="small">ওয়েবসাইটটা আরও ভালো করতে আপনার পরামর্শ লিখুন। ছোট করে লিখলেই হবে।</p>
+<h2>তোমার পরামর্শ</h2>
+<p class="small">ওয়েবসাইটটা আরও ভালো করতে তোমার পরামর্শ লেখো। ছোট করে লিখলেই হবে।</p>
 <label for="sugText">পরামর্শ</label>
 <textarea id="sugText" rows="4"></textarea>
 <div style="height:10px"></div>
@@ -261,11 +276,10 @@ function renderCards(){
   const status=n>=3?"দল তৈরি হয়েছে":("আর "+bn(3-n)+" জন হলেই দল হবে");
   const badge=n>=3?`<span class="badge formed">দল তৈরি হয়েছে</span>`:(n>=1?`<span class="badge">আর মাত্র ${bn(3-n)} জন বাকি</span>`:"");
   const cls="card"+(badge?" has-badge":"")+(joined?" joined":((n===1||n===2)?" hot":""));
-  return `<div class="${cls}">${badge}<h3>${a.name}</h3>
-  <div class="meta">${a.time}</div><p class="small">${a.desc}</p>
-  <div class="meta">শুরুর জায়গা: <b>${spot}</b> <a class="map" target="_blank" rel="noopener" href="${mapLink(spot)}">মানচিত্রে দেখো</a></div>
+  return `<div class="${cls}">${badge}<h3>${spot}</h3>
+  <div class="meta"><b>${a.name}</b> · ${a.time} · <a class="map" target="_blank" rel="noopener" href="${mapLink(spot)}">মানচিত্রে দেখো</a></div>
   <div class="count">এই জায়গায় ${bn(n)} জন হয়েছে, সর্বোচ্চ ৭ জন। ${status}</div>
-  ${n>=3?'<div class="small"><b>দলের চ্যাট খুলেছে।</b> যোগ দিলেই দলের সবার সঙ্গে কথা বলতে পারবে, কে কোথায় আসছে আর কখন আসছে জানতে পারবে।</div>':`<div class="locked">আর ${bn(3-n)} জন হলেই দলের চ্যাট খুলবে। তখন দলের সবাই একসাথে কথা বলতে পারবে, কে কোথায় আসছে আর কখন আসছে জানা যাবে।</div>`}
+  ${n>=3?'<div class="small"><b>দলের চ্যাট খুলেছে।</b> যোগ দিলেই দলের সবার সঙ্গে কথা বলতে পারবে।</div>':`<div class="locked">আর ${bn(3-n)} জন হলেই দলের চ্যাট খুলবে, তখন সবাই একসাথে কথা বলতে পারবে।</div>`}
   ${a.paid?`<label style="font-weight:400"><input type="checkbox" id="share-${a.id}-${si}" style="width:auto"> আমি নিজের ভাগ দিতে নিশ্চিত করছি</label>`:""}
   <label style="font-weight:400"><input type="checkbox" id="age-${a.id}-${si}" style="width:auto"> আমার বয়স ১৮ বা তার বেশি</label>
   <div style="height:8px"></div>
