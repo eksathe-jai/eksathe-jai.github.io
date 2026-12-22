@@ -163,7 +163,7 @@ header{background:rgba(255,253,248,.92);backdrop-filter:blur(10px)}
 <h3>কীভাবে কাজ করে</h3>
 <ul>
 <li>প্রথমে দিন বেছে নাও: আজ, কাল বা পরশু। দুই দিন আগে পর্যন্ত নিশ্চিত করা যায়।</li>
-<li>তারপর একটা কাজ বেছে নাও। প্রতিটা কাজের জায়গা আর সময় নির্দিষ্ট।</li>
+<li>তারপর কাজ আর জায়গা বেছে নাও। প্রতিটা জায়গার আলাদা কার্ড আছে, যেমন সকালের হাঁটার জন্য কাজলা গেট, তালাইমারি মোড়, ভদ্রা মোড় আর বাটার মোড়। তুমি যেখান থেকে শুরু করতে চাও সেই জায়গার কার্ডে "আমি যাব" চাপো। একই জায়গায় যারা যোগ দেবে, তারাই এক দল হবে।</li>
 <li>"আমি যাব" বোতামে চাপ দিলে তোমার নিজের স্থায়ী কোড তৈরি হবে। এই কোডই তোমার পরিচয়, সবসময় একই থাকবে।</li>
 <li>তিনজন হলেই দল তৈরি হবে, সর্বোচ্চ সাতজন। দুজনে কখনোই দল হবে না। দল না হলে যাওয়া হবে না।</li>
 <li>দল তৈরি হলে দলের আলাদা কোড দেখাবে। জায়গায় গিয়ে নিজের কোড বললেই চেনা যাবে।</li>
@@ -240,32 +240,32 @@ function renderDays(){
  document.getElementById("days").innerHTML=labels.map((l,i)=>`<button class="${i===dayOffset?'on':''}" onclick="dayOffset=${i};renderDays();renderCards()">${l}</button>`).join("");
 }
 function renderCards(){
- const dk=dateKey(dayOffset), js=joins();
- document.getElementById("cards").innerHTML=ACTS.map(a=>{
-  const mine=js.filter(j=>j.act===a.id&&j.date===dk);
-  const joined=mine.some(j=>j.code===DB.get("code",null));
+ const dk=dateKey(dayOffset), js=joins(), my=DB.get("code",null);
+ document.getElementById("cards").innerHTML=ACTS.flatMap(a=>a.spots.map((spot,si)=>{
+  const mine=js.filter(j=>j.act===a.id&&j.date===dk&&(j.spot??a.spots[0])===spot);
+  const joined=mine.some(j=>j.code===my);
   const n=mine.length;
   const status=n>=3?"দল তৈরি হয়েছে":("আর "+bn(3-n)+" জন হলেই দল হবে");
   const badge=n>=3?`<span class="badge formed">দল তৈরি হয়েছে</span>`:(n>=1?`<span class="badge">আর মাত্র ${bn(3-n)} জন বাকি</span>`:"");
   const cls="card"+(badge?" has-badge":"")+(joined?" joined":((n===1||n===2)?" hot":""));
   return `<div class="${cls}">${badge}<h3>${a.name}</h3>
   <div class="meta">${a.time}</div><p class="small">${a.desc}</p>
-  <div class="meta">জায়গা:<br>${a.spots.map(s=>`${s} <a class="map" target="_blank" rel="noopener" href="${mapLink(s)}">মানচিত্রে দেখো</a>`).join("<br>")}</div>
-  <div class="count">${bn(n)} জন হয়েছে, সর্বোচ্চ ৭ জন। ${status}</div>
-  ${a.paid?`<label style="font-weight:400"><input type="checkbox" id="share-${a.id}" style="width:auto"> আমি নিজের ভাগ দিতে নিশ্চিত করছি</label>`:""}
-  <label style="font-weight:400"><input type="checkbox" id="age-${a.id}" style="width:auto"> আমার বয়স ১৮ বা তার বেশি</label>
+  <div class="meta">শুরুর জায়গা: <b>${spot}</b> <a class="map" target="_blank" rel="noopener" href="${mapLink(spot)}">মানচিত্রে দেখো</a></div>
+  <div class="count">এই জায়গায় ${bn(n)} জন হয়েছে, সর্বোচ্চ ৭ জন। ${status}</div>
+  ${a.paid?`<label style="font-weight:400"><input type="checkbox" id="share-${a.id}-${si}" style="width:auto"> আমি নিজের ভাগ দিতে নিশ্চিত করছি</label>`:""}
+  <label style="font-weight:400"><input type="checkbox" id="age-${a.id}-${si}" style="width:auto"> আমার বয়স ১৮ বা তার বেশি</label>
   <div style="height:8px"></div>
-  <button class="btn" ${joined||n>=7?"disabled":""} onclick="joinAct('${a.id}')">${joined?"✓ তুমি এই কাজে যোগ দিয়েছ":(n>=7?"জায়গা শেষ":"আমি যাব")}</button>
-  </div>`}).join("");
+  <button class="btn" ${joined||n>=7?"disabled":""} onclick="joinAct('${a.id}',${si})">${joined?"✓ তুমি এই জায়গায় যোগ দিয়েছ":(n>=7?"জায়গা শেষ":"আমি যাব")}</button>
+  </div>`})).join("");
 }
-function joinAct(id){
- const a=ACTS.find(x=>x.id===id);
- if(!document.getElementById("age-"+id).checked){alert("বয়স ১৮ বা তার বেশি হতে হবে।");return}
- if(a.paid&&!document.getElementById("share-"+id).checked){alert("নিজের ভাগ আগে নিশ্চিত করো। এখন কোনো টাকা নেওয়া হয় না।");return}
+function joinAct(id,si){
+ const a=ACTS.find(x=>x.id===id), spot=a.spots[si];
+ if(!document.getElementById("age-"+id+"-"+si).checked){alert("বয়স ১৮ বা তার বেশি হতে হবে।");return}
+ if(a.paid&&!document.getElementById("share-"+id+"-"+si).checked){alert("নিজের ভাগ আগে নিশ্চিত করো। এখন কোনো টাকা নেওয়া হয় না।");return}
  const js=joins(),dk=dateKey(dayOffset);
- if(js.filter(j=>j.act===id&&j.date===dk).length>=7){alert("জায়গা শেষ।");return}
- js.push({act:id,date:dk,code:myCode(),at:Date.now()});saveJoins(js);renderCards();renderMine();
- alert("তুমি দলে যোগ দিয়েছ। তোমার কোড: "+myCode());
+ if(js.filter(j=>j.act===id&&j.date===dk&&(j.spot??a.spots[0])===spot).length>=7){alert("জায়গা শেষ।");return}
+ js.push({act:id,date:dk,spot:spot,code:myCode(),at:Date.now()});saveJoins(js);renderCards();renderMine();
+ alert("তুমি যোগ দিয়েছ। শুরুর জায়গা: "+spot+"। তোমার কোড: "+myCode());
 }
 function renderMine(){
  const code=DB.get("code",null),js=joins().filter(j=>j.code===code);
@@ -275,11 +275,12 @@ function renderMine(){
  if(!js.length)h+=`<p class="small">তুমি এখনো কোনো দলে যোগ দাওনি।</p>`;
  h+=js.map(j=>{
   const a=ACTS.find(x=>x.id===j.act);
-  const group=joins().filter(x=>x.act===j.act&&x.date===j.date);
+  const spot=j.spot??a.spots[0];
+  const group=joins().filter(x=>x.act===j.act&&x.date===j.date&&(x.spot??a.spots[0])===spot);
   const formed=group.length>=3;
   const gcode="দল "+bn((j.act.length*7+j.date.length*13)%90+10);
   return `<div class="card" style="margin-bottom:14px"><h3>${a.name}</h3>
-  <div class="meta">${j.date}, ${a.time}, ${a.spots[0]}</div>
+  <div class="meta">${j.date}, ${a.time}<br>শুরুর জায়গা: <b>${spot}</b> <a class="map" target="_blank" rel="noopener" href="${mapLink(spot)}">মানচিত্রে দেখো</a></div>
   <div class="count">${bn(group.length)} জন হয়েছে। ${formed?"দল তৈরি, দলের কোড: "+gcode:"আর "+bn(3-group.length)+" জন হলেই দল হবে"}</div>
   <div class="meta">দলের সদস্য: ${group.map(g=>g.code).join(", ")}</div>
   ${formed?`<div class="note" style="margin:12px 0"><b>শুধু যাওয়া নিয়ে কথা</b><br><span class="small">এখানে শুধু তৈরি হওয়া, রওনা, কতদূর, পৌঁছানো নিয়ে কথা হবে। অন্য কোনো বিষয়ে কথা নয়, পরিচয় জানতে চাওয়া নয়। নিজে লিখে পাঠানো যায় না, নিচের তৈরি বার্তাগুলোই শুধু পাঠানো যাবে।</span>
