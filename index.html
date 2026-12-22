@@ -57,6 +57,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);f
 .chatrow{display:flex;gap:8px;margin-top:8px}
 .chatrow input{flex:1}
 .chatrow button{flex:0 0 auto;width:auto;padding:11px 18px}
+.locked{background:#fdf3df;border:1px dashed #d9b45c;border-radius:12px;padding:10px 12px;margin:10px 0;font-weight:700;color:#8a5a12;font-size:15px}
 code.big{font-size:20px;font-weight:800;color:var(--accent)}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 @media (max-width:640px){
@@ -258,6 +259,7 @@ function renderCards(){
   <div class="meta">${a.time}</div><p class="small">${a.desc}</p>
   <div class="meta">শুরুর জায়গা: <b>${spot}</b> <a class="map" target="_blank" rel="noopener" href="${mapLink(spot)}">মানচিত্রে দেখো</a></div>
   <div class="count">এই জায়গায় ${bn(n)} জন হয়েছে, সর্বোচ্চ ৭ জন। ${status}</div>
+  ${n>=3?'<div class="small"><b>দলের চ্যাট খুলেছে।</b> যোগ দিলেই দলের সবার সঙ্গে কথা বলতে পারবে, কে কোথায় আসছে আর কখন আসছে জানতে পারবে।</div>':`<div class="locked">আর ${bn(3-n)} জন হলেই দলের চ্যাট খুলবে। তখন দলের সবাই একসাথে কথা বলতে পারবে, কে কোথায় আসছে আর কখন আসছে জানা যাবে।</div>`}
   ${a.paid?`<label style="font-weight:400"><input type="checkbox" id="share-${a.id}-${si}" style="width:auto"> আমি নিজের ভাগ দিতে নিশ্চিত করছি</label>`:""}
   <label style="font-weight:400"><input type="checkbox" id="age-${a.id}-${si}" style="width:auto"> আমার বয়স ১৮ বা তার বেশি</label>
   <div style="height:8px"></div>
@@ -294,7 +296,7 @@ function renderMine(){
   <div class="preset">${["আমি তৈরি","বাসা থেকে বের হচ্ছি","পথে আছি","আর ৫ মিনিট লাগবে","আর ১০ মিনিট লাগবে","আমি পৌঁছেছি","কোথায় দাঁড়িয়ে আছো","আমি অপেক্ষা করছি","জরুরি কারণে আসতে পারব না"].map(m=>`<button onclick="preset('${m}','${j.act}','${j.date}',${a.spots.indexOf(spot)})">${m}</button>`).join("")}</div>
   <div class="chatrow"><input id="chat-${j.act}-${j.date}-${a.spots.indexOf(spot)}" maxlength="200" placeholder="যাওয়া নিয়ে লেখো, যেমন আমি গেটের সামনে আছি" onkeydown="if(event.key==='Enter')sendChat('${j.act}','${j.date}',${a.spots.indexOf(spot)})"><button class="btn" onclick="sendChat('${j.act}','${j.date}',${a.spots.indexOf(spot)})">পাঠাও</button></div></div>
   <button class="btn ghost" onclick="checkIn('${j.act}','${j.date}')">চেক-ইন: আমি পৌঁছেছি</button><div style="height:8px"></div>
-  <button class="btn ghost" onclick="checkOut('${j.act}','${j.date}')">চেক-আউট: শেষ হয়েছে</button>`:""}
+  <button class="btn ghost" onclick="checkOut('${j.act}','${j.date}')">চেক-আউট: শেষ হয়েছে</button>`:`<div class="locked">দলের চ্যাট এখনো বন্ধ আছে। আর ${bn(3-group.length)} জন যোগ দিলেই চ্যাট খুলবে। তখন দলের সবাই একসাথে কথা বলতে পারবে, কে কোথায় আসছে আর কখন আসছে জানা যাবে।</div>`}
   <div style="height:8px"></div>
   <button class="btn ghost" onclick="leaveAct('${j.act}','${j.date}')">দল থেকে সরে যাও</button></div>`}).join("");
  document.getElementById("mineBox").innerHTML=h;
