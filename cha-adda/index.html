@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>দূরের চা আড্ডা, বন্ধুকে এক কাপ চা পাঠাও</title>
+<meta name="description" content="নিজে চা বানাও, দূরে থাকা বন্ধুকে পাঠাও। চিনি, লিকার, দুধ, আদা সব তোমার পছন্দে।">
+<meta property="og:title" content="তোমার জন্য এক কাপ চা এসেছে">
+<meta property="og:description" content="দূর থেকে বন্ধু তোমার জন্য চা বানিয়ে পাঠিয়েছে। কাপে চুমুক দাও।">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>☕</text></svg>">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#1b1030;--bg2:#2a1650;--card:#fff7ea;--ink:#3a2410;--muted:#7a5c3e;--accent:#e8641c;--accent2:#f5a623;--green:#2e9e5b;--radius:20px}
+html,body{margin:0;padding:0}
+body{font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 55%,#3d1d4e 100%);color:#fff;min-height:100vh}
+.wrap{max-width:520px;margin:0 auto;padding:14px 14px 40px}
+header{text-align:center;padding:6px 0 2px}
+h1{margin:0;font-size:34px;letter-spacing:.5px;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+h1 .cup{display:inline-block;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+.tagline{margin:4px 0 10px;color:#ffd9a8;font-size:16px}
+.scene{border-radius:24px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.45);border:3px solid rgba(255,190,110,.35);background:#241040}
+.scene svg{display:block;width:100%;height:auto}
+.steam path{stroke:#fff;stroke-width:5;fill:none;stroke-linecap:round;opacity:0;animation:rise 2.6s ease-in-out infinite}
+.steam path:nth-child(2){animation-delay:.85s}.steam path:nth-child(3){animation-delay:1.7s}
+@keyframes rise{0%{opacity:0;transform:translateY(8px)}35%{opacity:.85}100%{opacity:0;transform:translateY(-16px)}}
+.bulb{animation:twinkle 1.8s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.55}to{opacity:1}}
+.card{background:var(--card);color:var(--ink);border-radius:var(--radius);padding:18px;margin-top:16px;box-shadow:0 12px 28px rgba(0,0,0,.4)}
+.card h2{margin:0 0 6px;font-size:22px}
+.card p{margin:6px 0;color:var(--muted);line-height:1.55}
+label{display:block;font-weight:700;margin:14px 0 8px;font-size:16px}
+input[type=text],textarea{width:100%;padding:12px 14px;border:2px solid #e8d3ae;border-radius:14px;font:inherit;font-size:16px;background:#fffdf7;color:var(--ink)}
+input:focus,textarea:focus{outline:3px solid #ffc98a;border-color:var(--accent2)}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{flex:1;min-width:64px;padding:12px 6px;border:2px solid #e8d3ae;background:#fffdf7;border-radius:14px;font:inherit;font-size:16px;font-weight:700;color:var(--ink);cursor:pointer;transition:transform .12s,background .12s,border-color .12s}
+.chip:active{transform:scale(.95)}
+.chip.on{background:linear-gradient(180deg,#ffb347,#f07f13);border-color:#d96a08;color:#fff;box-shadow:0 5px 0 #b35406}
+.btn{display:block;width:100%;padding:16px;border:0;border-radius:16px;font:inherit;font-size:19px;font-weight:800;cursor:pointer;margin-top:16px;transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn-main{background:linear-gradient(180deg,#ff9a3d,#e8641c);color:#fff;box-shadow:0 6px 0 #a84508}
+.btn-green{background:linear-gradient(180deg,#3fbf72,#2e9e5b);color:#fff;box-shadow:0 6px 0 #1d6b3c}
+.btn-ghost{background:#fff;color:var(--ink);border:2px solid #e8d3ae;box-shadow:0 4px 0 #e0c896}
+.btn:disabled{opacity:.55;cursor:default}
+.small{font-size:13.5px;color:var(--muted);text-align:center}
+.linkbox{display:flex;gap:8px;margin-top:10px}
+.linkbox input{flex:1;font-size:13px;padding:11px}
+.linkbox button{padding:0 18px;border:0;border-radius:14px;background:var(--ink);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.share-row{display:flex;gap:8px;margin-top:10px}
+.share-row button{flex:1;padding:13px 4px;border:0;border-radius:14px;font:inherit;font-weight:800;font-size:15px;color:#fff;cursor:pointer}
+.share-wa{background:#25d366}.share-fb{background:#1877f2}.share-ms{background:linear-gradient(45deg,#00b2ff,#a033ff)}
+.progress{height:14px;background:#f0dfc0;border-radius:99px;overflow:hidden;margin-top:8px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f5a623,#e8641c);border-radius:99px;transition:width .15s}
+.cup-zone{text-align:center;padding:6px 0 0}
+.big-cup{cursor:pointer;user-select:none;display:inline-block;transition:transform .15s}
+.big-cup:active{transform:scale(.96) rotate(-2deg)}
+.sip-hint{font-weight:800;color:var(--accent);font-size:17px;margin-top:2px}
+.hearts{font-size:30px;letter-spacing:6px;cursor:pointer;user-select:none}
+.hearts span{opacity:.28;transition:opacity .15s,transform .15s;display:inline-block}
+.hearts span.on{opacity:1;transform:scale(1.15)}
+.reacts{display:flex;gap:8px;justify-content:center;font-size:30px}
+.reacts button{background:#fffdf7;border:2px solid #e8d3ae;border-radius:16px;padding:8px 12px;cursor:pointer;font-size:28px}
+.reacts button.on{background:#ffe3b3;border-color:var(--accent2);transform:scale(1.1)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:#2b1a08;color:#ffe9c9;padding:13px 20px;border-radius:99px;font-weight:700;box-shadow:0 10px 24px rgba(0,0,0,.5);transition:transform .3s;z-index:50;max-width:92vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.journey{display:flex;align-items:center;gap:8px;margin:14px 0 4px;font-weight:800}
+.journey .track{flex:1;height:6px;background:#f0dfc0;border-radius:99px;position:relative}
+.journey .dot{position:absolute;top:50%;left:0;transform:translate(-50%,-50%);font-size:22px;transition:left 2.2s ease-in-out}
+.mute{position:fixed;top:12px;right:12px;z-index:40;background:rgba(255,247,234,.92);border:0;border-radius:99px;width:44px;height:44px;font-size:20px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.streak{text-align:center;color:#ffd9a8;font-weight:700;margin-top:12px;min-height:22px}
+.real-bridge{margin-top:18px;text-align:center}
+.real-bridge a{color:#ffd9a8;font-weight:800}
+footer{text-align:center;color:#c9a8e8;font-size:13px;margin-top:22px;line-height:1.6}
+.hidden{display:none!important}
+.pop{animation:pop .45s ease}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@media (max-width:380px){h1{font-size:29px}.card{padding:15px}}
+</style>
+</head>
+<body>
+<button class="mute" id="muteBtn" aria-label="শব্দ চালু বা বন্ধ">🔊</button>
+<div class="wrap">
+<header>
+<h1><span class="cup">☕</span> দূরের চা আড্ডা</h1>
+<p class="tagline">নিজে চা বানাও, দূরে থাকা বন্ধুকে পাঠাও</p>
+</header>
+
+<div class="scene" aria-hidden="true">
+<svg viewBox="0 0 520 300" role="img">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1030"/><stop offset="1" stop-color="#4a2160"/></linearGradient>
+<linearGradient id="teaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2a541"/><stop offset="1" stop-color="#b85c14"/></linearGradient>
+</defs>
+<rect width="520" height="300" fill="url(#sky)"/>
+<circle cx="452" cy="46" r="24" fill="#ffe9b8"/><circle cx="442" cy="40" r="20" fill="#2a1650" opacity=".55"/>
+<g fill="#fff"><circle cx="40" cy="36" r="2.4"/><circle cx="110" cy="22" r="1.8"/><circle cx="190" cy="44" r="2.2"/><circle cx="300" cy="26" r="1.8"/><circle cx="380" cy="58" r="2.2"/><circle cx="70" cy="78" r="1.6"/><circle cx="340" cy="84" r="1.6"/></g>
+<path d="M0 62 Q130 104 260 62 T520 62" stroke="#0f0820" stroke-width="3" fill="none"/>
+<g id="bulbs"></g>
+<rect x="0" y="238" width="520" height="62" fill="#2c1608"/>
+<rect x="0" y="230" width="520" height="12" fill="#6b3d16"/>
+<g><rect x="52" y="150" width="10" height="84" fill="#4a2a10"/><rect x="458" y="150" width="10" height="84" fill="#4a2a10"/>
+<path d="M30 152 L260 104 L490 152 L462 152 L260 118 L58 152 Z" fill="#c93b2e"/>
+<path d="M58 152 L260 118 L462 152 L446 152 L260 126 L74 152 Z" fill="#e8641c"/></g>
+<g id="kettle">
+<path d="M96 230 q-6-44 30-50 l44 0 q36 6 30 50 Z" fill="#9fb4c7"/>
+<path d="M96 208 q-34-6-40-34 l14-4 q8 20 30 24 Z" fill="#7e97ad"/>
+<path d="M196 202 q30-4 34 14 q-16 8-34 2Z" fill="#7e97ad"/>
+<rect x="132" y="166" width="32" height="14" rx="6" fill="#5d7488"/>
+<circle cx="148" cy="162" r="8" fill="#33475c"/>
+<path d="M110 182 q38-26 76 0" stroke="#33475c" stroke-width="7" fill="none" stroke-linecap="round"/>
+</g>
+<g id="pourStream" class="hidden"><path d="M66 176 q-4 26 2 44" stroke="#f2a541" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+<g class="steam" id="steamG">
+<path d="M300 150 q-8-16 0-30 q8-14 0-28"/>
+<path d="M330 150 q-8-16 0-30 q8-14 0-28"/>
+<path d="M360 150 q-8-16 0-30 q8-14 0-28"/>
+</g>
+<g id="cupG">
+<path d="M282 162 L378 162 L366 228 Q364 240 350 240 L310 240 Q296 240 294 228 Z" fill="#c96f3b"/>
+<path d="M282 162 L378 162 L375 184 L285 184 Z" fill="#a8552a"/>
+<clipPath id="cupClip"><path d="M288 168 L372 168 L362 226 Q360 234 350 234 L310 234 Q300 234 298 226 Z"/></clipPath>
+<rect id="teaLevel" x="286" y="196" width="88" height="42" fill="url(#teaGrad)" clip-path="url(#cupClip)"/>
+<ellipse id="teaTop" cx="330" cy="196" rx="41" ry="6" fill="#f7bd6a" clip-path="url(#cupClip)"/>
+<path d="M378 178 q34 4 28 26 q-5 20-34 16" stroke="#c96f3b" stroke-width="11" fill="none" stroke-linecap="round"/>
+<ellipse cx="330" cy="246" rx="58" ry="8" fill="#8a4a24"/>
+</g>
+<g id="spoonG" class="hidden">
+<rect x="318" y="96" width="7" height="58" rx="3.5" fill="#d9dee6" transform="rotate(18 322 125)"/>
+<ellipse cx="306" cy="158" rx="13" ry="9" fill="#eef2f7" transform="rotate(18 306 158)"/>
+<ellipse cx="306" cy="155" rx="10" ry="6" fill="#ffffff"/>
+</g>
+<g id="biscuitG" class="hidden">
+<circle cx="428" cy="222" r="24" fill="#e0aa5e"/><circle cx="428" cy="222" r="19" fill="none" stroke="#b97f35" stroke-width="3" stroke-dasharray="4 5"/>
+<g fill="#8a5a1e"><circle cx="418" cy="214" r="2.6"/><circle cx="436" cy="218" r="2.6"/><circle cx="426" cy="230" r="2.6"/><circle cx="440" cy="232" r="2.2"/><circle cx="414" cy="228" r="2.2"/></g>
+</g>
+<g><rect x="60" y="252" width="150" height="10" rx="4" fill="#6b3d16"/><rect x="72" y="262" width="10" height="24" fill="#4a2a10"/><rect x="188" y="262" width="10" height="24" fill="#4a2a10"/>
+<rect x="316" y="252" width="150" height="10" rx="4" fill="#6b3d16"/><rect x="328" y="262" width="10" height="24" fill="#4a2a10"/><rect x="444" y="262" width="10" height="24" fill="#4a2a10"/></g>
+</svg>
+</div>
+
+<div class="streak" id="streakLine"></div>
+
+<!-- MAKE VIEW -->
+<section id="makeView">
+<div class="card">
+<h2>১. চা বানাও</h2>
+<p>বাটনে চাপ দিলেই কাপে চা তৈরি হবে। যেভাবে বন্ধু পছন্দ করে, সেভাবেই বানাও।</p>
+<label>কয় চামচ চিনি?</label>
+<div class="chips" id="sugarChips">
+<button class="chip" data-v="0">চিনি ছাড়া</button>
+<button class="chip on" data-v="1">১ চামচ</button>
+<button class="chip" data-v="2">২ চামচ</button>
+<button class="chip" data-v="3">৩ চামচ</button>
+</div>
+<label>লিকার কেমন?</label>
+<div class="chips" id="liquorChips">
+<button class="chip" data-v="হালকা">হালকা</button>
+<button class="chip on" data-v="মাঝারি">মাঝারি</button>
+<button class="chip" data-v="কড়া">কড়া</button>
+</div>
+<label>দুধ আর আদা?</label>
+<div class="chips">
+<button class="chip on" id="milkChip">🥛 দুধ দিলাম</button>
+<button class="chip" id="gingerChip">🫚 আদা দিলাম</button>
+<button class="chip" id="biscuitChip">🍪 বিস্কুট দিলাম</button>
+</div>
+<label>টি ব্যাগ ডোবাও, ঠিক সময়ে তুলে নাও</label>
+<p class="small" style="text-align:left">বাটন চেপে ধরে রাখো। সবুজ ঘরে ছাড়লে সেরা স্বাদ।</p>
+<div class="progress"><i id="dipBar"></i></div>
+<button class="btn btn-ghost" id="dipBtn">টি ব্যাগ ডোবাও, চেপে ধরো</button>
+<p id="dipMsg" class="small"></p>
+</div>
+
+<div class="card">
+<h2>২. কার জন্য পাঠাচ্ছ?</h2>
+<div class="row">
+<div><label>বন্ধুর নাম</label><input type="text" id="toName" placeholder="যেমন: রাফি" maxlength="30"></div>
+<div><label>তোমার নাম</label><input type="text" id="fromName" placeholder="যেমন: কিয়াম" maxlength="30"></div>
+</div>
+<div class="row">
+<div><label>তুমি কোথায়</label><input type="text" id="fromCity" value="রাজশাহী" maxlength="24"></div>
+<div><label>বন্ধু কোথায়</label><input type="text" id="toCity" value="ঢাকা" maxlength="24"></div>
+</div>
+<label>ছোট্ট একটা কথা</label>
+<textarea id="msg" rows="2" maxlength="140" placeholder="যেমন: মন খারাপ থাকলে এই চা খাও, আমি আছি।"></textarea>
+<button class="btn btn-main" id="makeLinkBtn">☕ চা তৈরি, দাওয়াতের link বানাও</button>
+<div id="shareBox" class="hidden">
+<p style="font-weight:800;color:var(--green)">হয়ে গেছে। এই link বন্ধুকে পাঠাও, সে খুললেই চা পাবে।</p>
+<div class="linkbox"><input type="text" id="shareLink" readonly><button id="copyBtn">Copy</button></div>
+<div class="share-row">
+<button class="share-ms" id="shareMessenger">Messenger</button>
+<button class="share-wa" id="shareWhats">WhatsApp</button>
+<button class="share-fb" id="shareFb">Facebook</button>
+</div>
+<button class="btn btn-green" id="shareNative">📤 অন্য কোথাও পাঠাও</button>
+<p class="small">কারও আসল বাসার ঠিকানা লাগে না। linkটাই দাওয়াত।</p>
+</div>
+</div>
+</section>
+
+<!-- RECEIVE VIEW -->
+<section id="receiveView" class="hidden">
+<div class="card">
+<h2 id="recvTitle">তোমার জন্য চা এসেছে</h2>
+<p id="recvSub"></p>
+<div class="journey"><span id="jFrom">রাজশাহী</span><div class="track"><span class="dot" id="jDot">☕</span></div><span id="jTo">ঢাকা</span></div>
+<p id="recvRecipe" style="font-weight:700"></p>
+<p id="recvMsg" style="font-size:18px;color:var(--ink)"></p>
+<div class="cup-zone">
+<div class="big-cup" id="bigCup" role="button" aria-label="কাপে চুমুক দাও">
+<svg viewBox="0 0 220 190" width="210">
+<g class="steam" id="steam2"><path d="M88 62 q-7-14 0-26 q7-12 0-24"/><path d="M112 62 q-7-14 0-26 q7-12 0-24"/><path d="M136 62 q-7-14 0-26 q7-12 0-24"/></g>
+<path d="M52 74 L168 74 L156 152 Q153 166 138 166 L82 166 Q67 166 64 152 Z" fill="#c96f3b"/>
+<path d="M52 74 L168 74 L165 98 L55 98 Z" fill="#a8552a"/>
+<clipPath id="cupClip2"><path d="M59 80 L161 80 L151 150 Q149 159 138 159 L82 159 Q71 159 69 150 Z"/></clipPath>
+<rect id="teaLevel2" x="56" y="88" width="108" height="74" fill="url(#teaGrad)" clip-path="url(#cupClip2)"/>
+<ellipse id="teaTop2" cx="110" cy="88" rx="50" ry="7" fill="#f7bd6a" clip-path="url(#cupClip2)"/>
+<path d="M168 92 q38 4 32 30 q-5 24-38 18" stroke="#c96f3b" stroke-width="12" fill="none" stroke-linecap="round"/>
+<ellipse cx="110" cy="174" rx="66" ry="9" fill="#8a4a24"/>
+</svg>
+</div>
+<p class="sip-hint" id="sipHint">কাপে tap করে চুমুক দাও</p>
+<p class="small" id="sipCount"></p>
+</div>
+<button class="btn btn-ghost hidden" id="reheatBtn">🔥 চা ঠান্ডা হয়ে গেছে, আবার গরম করো</button>
+<button class="btn btn-ghost" id="micBtn">🎤 চুমুকের শব্দে খেতে চাও? Mic চালু করো</button>
+<p class="small">Mic না চালালেও চলবে, tap করলেই চুমুক হবে। শব্দ কোথাও পাঠানো হয় না, তোমার ফোনেই থাকে।</p>
+</div>
+
+<div class="card hidden" id="afterCard">
+<h2>চা শেষ। কেমন লাগল?</h2>
+<div class="hearts" id="hearts"><span>❤️</span><span>❤️</span><span>❤️</span><span>❤️</span><span>❤️</span></div>
+<div class="reacts" id="reacts">
+<button data-r="দারুণ ছিল">😍</button><button data-r="মন ভালো হয়ে গেল">🥹</button><button data-r="আরেক কাপ চাই">☕</button><button data-r="চিনি বেশি ছিল">😝</button>
+</div>
+<p id="reactMsg" style="text-align:center;font-weight:700"></p>
+<button class="btn btn-main" id="replyBtn">☕ ফেরত এক কাপ চা বানিয়ে পাঠাও</button>
+<div class="real-bridge">
+<p>মজার চা তো হলো।</p>
+<a href="https://eksathe-jai.github.io/" target="_blank" rel="noopener">কাল সত্যিই চা খাবে? ছোট টিমে একসাথে যাই →</a>
+</div>
+</div>
+</section>
+
+<footer>দূরের চা আড্ডা, দূরে থাকলেও আড্ডা থামে না।<br>কোনো তথ্য জমা হয় না, চায়ের হিসাব link-এর ভেতরেই থাকে।</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
+let muted=false,actx=null;
+function audio(){if(!actx){try{actx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==="suspended")actx.resume();return actx}
+function tone(f,d,type,g,slide){if(muted)return;const a=audio();if(!a)return;const o=a.createOscillator(),gn=a.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,a.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(slide,a.currentTime+d);gn.gain.setValueAtTime(g||.12,a.currentTime);gn.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d);o.connect(gn).connect(a.destination);o.start();o.stop(a.currentTime+d)}
+function noise(d,fq,g){if(muted)return;const a=audio();if(!a)return;const len=a.sampleRate*d,buf=a.createBuffer(1,len,a.sampleRate),ch=buf.getChannelData(0);for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);const s=a.createBufferSource();s.buffer=buf;const f=a.createBiquadFilter();f.type="bandpass";f.frequency.value=fq;const gn=a.createGain();gn.gain.value=g||.15;s.connect(f).connect(gn).connect(a.destination);s.start()}
+const sfx={clink:()=>{tone(2400,.18,"triangle",.1);setTimeout(()=>tone(3200,.14,"triangle",.07),60)},pour:()=>noise(.7,900,.12),sip:()=>{noise(.28,1400,.2);tone(500,.22,"sine",.05,240)},pop:()=>tone(660,.16,"sine",.12,990),done:()=>{[523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.3,"triangle",.12),i*130))}};
+$("muteBtn").onclick=()=>{muted=!muted;$("muteBtn").textContent=muted?"🔇":"🔊";if(!muted)sfx.pop()};
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),2600)}
+
+/* string lights */
+(function(){const g=$("bulbs");const cols=["#ffd166","#ff8fa3","#8ecae6","#b8f1cc","#ffb347"];let s="";for(let i=0;i<13;i++){const x=20+i*40,y=62+Math.sin(i/12*Math.PI)*26;s+='<line x1="'+x+'" y1="'+y+'" x2="'+x+'" y2="'+(y+12)+'" stroke="#0f0820" stroke-width="2"/><circle class="bulb" cx="'+x+'" cy="'+(y+18)+'" r="6" fill="'+cols[i%5]+'" style="animation-delay:'+(i*.17)+'s"/>'}g.innerHTML=s})();
+
+/* state */
+const tea={sugar:1,liquor:"মাঝারি",milk:true,ginger:false,biscuit:false,dip:0,dipLabel:""};
+function paintCup(){
+  const lvl=196,top=168;
+  const strength={"হালকা":.35,"মাঝারি":.65,"কড়া":1}[tea.liquor];
+  const milkMix=tea.milk?.45:0;
+  const r=Math.round(120+strength*90+milkMix*70),g2=Math.round(55+strength*55+milkMix*80),b=Math.round(12+milkMix*60);
+  $("teaLevel").setAttribute("fill","rgb("+r+","+g2+","+b+")");
+  $("teaTop").setAttribute("fill","rgb("+Math.min(255,r+45)+","+Math.min(255,g2+40)+","+Math.min(255,b+30)+")");
+  $("biscuitG").classList.toggle("hidden",!tea.biscuit);
+  $("steamG").style.opacity=tea.liquor==="কড়া"?1:.75;
+}
+function spoonAnim(){const s=$("spoonG");s.classList.remove("hidden");s.classList.remove("pop");void s.getBBox;s.classList.add("pop");sfx.clink();setTimeout(()=>s.classList.add("hidden"),900)}
+function pourAnim(){const p=$("pourStream");p.classList.remove("hidden");sfx.pour();setTimeout(()=>p.classList.add("hidden"),750)}
+
+function chipGroup(id,fn){$(id).addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;[...$(id).children].forEach(c=>c.classList.remove("on"));b.classList.add("on");fn(b.dataset.v)})}
+chipGroup("sugarChips",v=>{tea.sugar=+v;spoonAnim();paintCup();toast(v==="0"?"চিনি ছাড়া, সাহসী সিদ্ধান্ত":bn(v)+" চামচ চিনি দেওয়া হলো")});
+chipGroup("liquorChips",v=>{tea.liquor=v;pourAnim();paintCup()});
+$("milkChip").onclick=e=>{tea.milk=!tea.milk;e.currentTarget.classList.toggle("on",tea.milk);pourAnim();paintCup()};
+$("gingerChip").onclick=e=>{tea.ginger=!tea.ginger;e.currentTarget.classList.toggle("on",tea.ginger);sfx.clink();paintCup();if(tea.ginger)toast("আদা দেওয়া হলো, ঝাঁঝ হবে")};
+$("biscuitChip").onclick=e=>{tea.biscuit=!tea.biscuit;e.currentTarget.classList.toggle("on",tea.biscuit);sfx.pop();paintCup()};
+
+/* tea bag dip */
+let dipStart=0,dipTimer=null;
+function dipBegin(e){e.preventDefault();audio();dipStart=Date.now();$("dipMsg").textContent="ডোবানো হচ্ছে, সবুজ ঘরে ছাড়ো";dipTimer=setInterval(()=>{const p=Math.min(100,(Date.now()-dipStart)/28);$("dipBar").style.width=p+"%";$("dipBar").style.background=p<45?"#f5a623":p<=75?"#2e9e5b":"#c93b2e"},30)}
+function dipEnd(){if(!dipStart)return;clearInterval(dipTimer);const p=Math.min(100,(Date.now()-dipStart)/28);dipStart=0;tea.dip=Math.round(p);
+  tea.dipLabel=p<45?"হালকা ডোবানো":p<=75?"ঠিকঠাক ডোবানো":"বেশি ডোবানো, তেতো হতে পারে";
+  $("dipMsg").textContent=p<45?"একটু কম হলো, চা পানসে হতে পারে":p<=75?"বাহ, একদম ঠিক সময়ে তুলেছ":"বেশি হয়ে গেল, তেতো লাগতে পারে";
+  sfx.clink();paintCup()}
+$("dipBtn").addEventListener("pointerdown",dipBegin);
+["pointerup","pointerleave","pointercancel"].forEach(ev=>$("dipBtn").addEventListener(ev,dipEnd));
+
+/* streak */
+function streakBump(){try{const today=new Date().toDateString();let s=JSON.parse(localStorage.getItem("chaStreak")||"{}");
+  if(s.day!==today){const y=new Date(Date.now()-864e5).toDateString();s.count=(s.day===y?(s.count||0)+1:1);s.day=today;localStorage.setItem("chaStreak",JSON.stringify(s))}
+  return s.count}catch(e){return 0}}
+function streakShow(){try{const s=JSON.parse(localStorage.getItem("chaStreak")||"{}");if(s.count)$("streakLine").textContent="🔥 টানা "+bn(s.count)+" দিনের চা আড্ডা"}catch(e){}}
+streakShow();
+
+/* encode / decode */
+function encodeTea(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function decodeTea(s){try{return JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/")))))}catch(e){return null}}
+
+let shareUrl="";
+$("makeLinkBtn").onclick=()=>{
+  const to=$("toName").value.trim(),from=$("fromName").value.trim();
+  if(!to){toast("বন্ধুর নামটা লেখো");$("toName").focus();return}
+  if(!from){toast("তোমার নামটা লেখো");$("fromName").focus();return}
+  const data={to,from,fc:$("fromCity").value.trim()||"রাজশাহী",tc:$("toCity").value.trim()||"ঢাকা",
+    msg:$("msg").value.trim(),sugar:tea.sugar,liquor:tea.liquor,milk:tea.milk,ginger:tea.ginger,
+    biscuit:tea.biscuit,dip:tea.dipLabel,t:Date.now()};
+  shareUrl=location.origin+location.pathname+"?c="+encodeTea(data);
+  $("shareLink").value=shareUrl;$("shareBox").classList.remove("hidden");
+  $("shareBox").scrollIntoView({behavior:"smooth",block:"center"});
+  sfx.done();streakBump();streakShow();toast("চা তৈরি, এবার বন্ধুকে পাঠাও");
+};
+$("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(shareUrl);toast("Link copy হয়ে গেছে")}catch(e){$("shareLink").select();document.execCommand("copy");toast("Link copy হয়ে গেছে")}};
+function shareText(){return "তোমার জন্য এক কাপ চা বানিয়েছি, খুলে চুমুক দাও ☕"}
+$("shareWhats").onclick=()=>window.open("https://wa.me/?text="+encodeURIComponent(shareText()+" "+shareUrl),"_blank");
+$("shareFb").onclick=()=>window.open("https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(shareUrl),"_blank");
+$("shareMessenger").onclick=async()=>{try{await navigator.clipboard.writeText(shareUrl);toast("Link copy হলো, Messenger-এ paste করে পাঠাও")}catch(e){toast("Linkটা copy করে Messenger-এ পাঠাও")}window.open("https://www.messenger.com/","_blank")};
+$("shareNative").onclick=async()=>{if(navigator.share){try{await navigator.share({title:"দূরের চা আড্ডা",text:shareText(),url:shareUrl})}catch(e){}}else{$("copyBtn").click()}};
+
+/* receive view */
+const params=new URLSearchParams(location.search);
+const incoming=params.get("c")?decodeTea(params.get("c")):null;
+if(incoming&&incoming.to){
+  $("makeView").classList.add("hidden");$("receiveView").classList.remove("hidden");
+  tea.sugar=incoming.sugar;tea.liquor=incoming.liquor;tea.milk=incoming.milk;tea.ginger=incoming.ginger;tea.biscuit=incoming.biscuit;paintCup();
+  $("recvTitle").textContent=incoming.to+", তোমার জন্য চা এসেছে ☕";
+  $("recvSub").textContent=incoming.from+" "+incoming.fc+" থেকে তোমার জন্য নিজে চা বানিয়ে পাঠিয়েছে।";
+  $("jFrom").textContent=incoming.fc;$("jTo").textContent=incoming.tc;
+  const parts=[incoming.liquor+" লিকার",incoming.sugar===0?"চিনি ছাড়া":bn(incoming.sugar)+" চামচ চিনি",
+    incoming.milk?"দুধ দেওয়া":"দুধ ছাড়া",incoming.ginger?"আদা দেওয়া":null,incoming.biscuit?"সঙ্গে বিস্কুট":null,incoming.dip||null].filter(Boolean);
+  $("recvRecipe").textContent="কাপে আছে: "+parts.join(", ");
+  $("recvMsg").textContent=incoming.msg?"“"+incoming.msg+"”":"";
+  setTimeout(()=>{$("jDot").style.left="100%"},350);
+  setTimeout(()=>sfx.pop(),2600);
+  const ageH=(Date.now()-(incoming.t||Date.now()))/36e5;
+  let cold=ageH>6;
+  if(cold){$("steam2").style.opacity=.12;$("reheatBtn").classList.remove("hidden");
+    $("sipHint").textContent="পথে চা ঠান্ডা হয়ে গেছে, আগে গরম করো"}
+  $("reheatBtn").onclick=()=>{cold=false;$("steam2").style.opacity=1;$("reheatBtn").classList.add("hidden");
+    $("sipHint").textContent="গরম হয়ে গেছে, এবার চুমুক দাও";sfx.pour();toast("চা আবার গরম")};
+  let sips=0;const totalSips=8;
+  function paintSip(){const frac=sips/totalSips;const y=88+frac*66;
+    $("teaLevel2").setAttribute("y",y);$("teaLevel2").setAttribute("height",162-y);
+    $("teaTop2").setAttribute("cy",y);$("teaTop2").setAttribute("rx",50-frac*10);
+    $("steam2").style.opacity=cold?.12:Math.max(.15,1-frac*.8);
+    $("sipCount").textContent=sips?bn(sips)+" চুমুক হলো, আর "+bn(totalSips-sips)+" চুমুক বাকি":"";}
+  function sip(){if(cold){toast("আগে চা গরম করো");return}if(sips>=totalSips)return;
+    sips++;sfx.sip();paintSip();
+    const c=$("bigCup");c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop");
+    if(sips===totalSips){$("sipHint").textContent="চা শেষ, আড্ডা জমল";sfx.done();streakBump();streakShow();
+      $("afterCard").classList.remove("hidden");$("afterCard").scrollIntoView({behavior:"smooth"})}
+    else if(sips===4)$("sipHint").textContent="অর্ধেক শেষ, গল্প জমছে";
+  }
+  $("bigCup").addEventListener("click",sip);
+  /* mic slurp */
+  let micStream=null,micOn=false;
+  $("micBtn").onclick=async()=>{
+    if(micOn){micStream&&micStream.getTracks().forEach(t=>t.stop());micOn=false;$("micBtn").textContent="🎤 চুমুকের শব্দে খেতে চাও? Mic চালু করো";return}
+    try{
+      micStream=await navigator.mediaDevices.getUserMedia({audio:true});
+      const a=audio(),src=a.createMediaStreamSource(micStream),an=a.createAnalyser();an.fftSize=512;src.connect(an);
+      const buf=new Uint8Array(an.frequencyBinCount);micOn=true;
+      $("micBtn").textContent="🎤 Mic চালু আছে, চুমুকের শব্দ করো (বন্ধ করতে চাপ দাও)";
+      toast("এবার সত্যি চুমুকের মতো শব্দ করো");
+      let last=0,base=0,n=0;
+      (function loop(){if(!micOn)return;an.getByteFrequencyData(buf);
+        let sum=0;for(let i=8;i<90;i++)sum+=buf[i];const avg=sum/82;
+        if(n<40){base=(base*n+avg)/(n+1);n++}
+        else if(avg>base+26&&Date.now()-last>900){last=Date.now();sip()}
+        requestAnimationFrame(loop)})();
+    }catch(e){toast("Mic চালু হলো না, tap করেই চুমুক দাও")}
+  };
+  /* hearts and reactions */
+  const hearts=[...$("hearts").children];
+  hearts.forEach((h,i)=>h.onclick=()=>{hearts.forEach((x,j)=>x.classList.toggle("on",j<=i));sfx.pop();
+    $("reactMsg").textContent=bn(i+1)+"টা ভালোবাসা "+incoming.from+"-এর জন্য"});
+  $("reacts").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+    [...$("reacts").children].forEach(x=>x.classList.remove("on"));b.classList.add("on");sfx.pop();
+    $("reactMsg").textContent="তোমার উত্তর: "+b.dataset.r});
+  $("replyBtn").onclick=()=>{
+    $("receiveView").classList.add("hidden");$("makeView").classList.remove("hidden");
+    $("toName").value=incoming.from;$("fromName").value=incoming.to;
+    $("fromCity").value=incoming.tc;$("toCity").value=incoming.fc;
+    $("msg").value="তোমার চা খেলাম, এবার আমার পালা।";
+    window.scrollTo({top:0,behavior:"smooth"});toast("এবার তুমি "+incoming.from+"-এর জন্য চা বানাও");
+  };
+}
+paintCup();
+</script>
+</body>
+</html>
