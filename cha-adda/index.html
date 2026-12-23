@@ -21,7 +21,7 @@ header h1{font-size:21px;margin:0;flex:1}header h1 small{display:block;font-size
 #scorePop{position:absolute;right:12px;top:10px;z-index:15;background:rgba(20,10,4,.88);border:1.5px solid #ffd166;color:#ffd166;border-radius:14px;padding:5px 12px;font-weight:800;font-size:18px;opacity:0;transform:scale(.6);transition:all .25s cubic-bezier(.34,1.56,.64,1)}
 #scorePop.show{opacity:1;transform:scale(1)}
 #gauge{position:absolute;right:14px;top:64px;width:20px;height:150px;border:2px solid rgba(255,233,201,.85);border-radius:10px;background:rgba(0,0,0,.4);z-index:14;overflow:hidden;opacity:0;transition:opacity .2s}
-#gauge.show{opacity:1}#gaugeTarget{position:absolute;left:0;right:0;bottom:68%;height:20%;background:rgba(80,220,120,.55)}
+#gauge.show{opacity:1}#gauge.hot{animation:gpulse .28s ease-in-out infinite alternate;border-color:#7ed491;box-shadow:0 0 18px rgba(126,212,145,.8)}@keyframes gpulse{from{transform:scale(1)}to{transform:scale(1.14)}}#gaugeTarget{position:absolute;left:0;right:0;bottom:68%;height:20%;background:rgba(80,220,120,.55)}
 #gaugeFill{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#ffb85c,#c96a1e)}
 #tray{flex:0 0 auto;background:rgba(26,14,6,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid rgba(255,184,92,.35);padding:7px 8px calc(8px + env(safe-area-inset-bottom));z-index:30}
 #types{display:flex;gap:6px;justify-content:flex-start;margin-bottom:7px;overflow-x:auto;scrollbar-width:none}
@@ -51,7 +51,8 @@ textarea{resize:none}.row2{display:flex;gap:10px}.row2>div{flex:1}
 .qcard b{color:#ffd166}
 #linkOut{word-break:break-all;background:#170d05;border:1px solid #6b3d17;border-radius:12px;padding:10px;font-size:12px;color:#ffc98a;display:none;margin-top:10px}
 .foot{text-align:center;padding:10px 0 2px;font-size:13px}.foot a{color:#ffb85c}
-#ghost{position:fixed;z-index:80;width:58px;height:58px;border-radius:50%;background:rgba(255,184,92,.96);color:#381c04;font-weight:800;font-size:13px;display:none;align-items:center;justify-content:center;pointer-events:none;transform:translate(-50%,-60%);box-shadow:0 8px 20px rgba(0,0,0,.45);text-align:center;padding:4px}
+#ghost{position:fixed;z-index:80;width:58px;height:58px;transition:box-shadow .15s,background .15s;border-radius:50%;background:rgba(255,184,92,.96);color:#381c04;font-weight:800;font-size:13px;display:none;align-items:center;justify-content:center;pointer-events:none;transform:translate(-50%,-60%);box-shadow:0 8px 20px rgba(0,0,0,.45);text-align:center;padding:4px}
+#ghost.snap{background:#ffd166;box-shadow:0 0 0 6px rgba(255,209,102,.45),0 10px 26px rgba(0,0,0,.5)}
 .shake{animation:shk .4s}@keyframes shk{0%,100%{transform:none}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
 .steamPath{animation:steam 2.6s ease-in-out infinite;opacity:0}
 @keyframes steam{0%{transform:translateY(6px);opacity:0}35%{opacity:.75}100%{transform:translateY(-16px);opacity:0}}
@@ -107,6 +108,7 @@ textarea{resize:none}.row2{display:flex;gap:10px}.row2>div{flex:1}
 <g id="spoon" opacity="0"><ellipse cx="0" cy="0" rx="13" ry="9" fill="url(#steel)" stroke="#6e7276" stroke-width="1.4"/><ellipse cx="-3" cy="-2.4" rx="6.4" ry="3.4" fill="rgba(255,255,255,.75)"/><rect x="8" y="-3" width="52" height="6" rx="3" fill="url(#steel)"/><ellipse id="spoonSugar" cx="0" cy="-3" rx="9" ry="5" fill="#fff"/></g>
 <g id="teabag" opacity="0"><path d="M0 -70 L0 -6" stroke="#fff3d6" stroke-width="2.5"/><rect x="-11" y="-78" width="22" height="16" rx="3" fill="#ffd166"/><path d="M-16 -6 L16 -6 L12 26 Q0 32 -12 26 Z" fill="#e8dcc0" stroke="#c9b98f" stroke-width="2"/><circle cx="0" cy="10" r="6" fill="#8a5a2b" opacity=".7"/></g>
 <g id="gingerBits" opacity="0"><ellipse cx="178" cy="258" rx="9" ry="6" fill="#f2d38a"/><ellipse cx="202" cy="254" rx="8" ry="5" fill="#e8c476"/><ellipse cx="216" cy="260" rx="7" ry="5" fill="#f2d38a"/></g>
+<ellipse id="dropRing" cx="195" cy="300" rx="82" ry="72" fill="none" stroke="#ffd166" stroke-width="4" stroke-dasharray="10 8" opacity="0"><animate attributeName="stroke-dashoffset" from="0" to="36" dur="1s" repeatCount="indefinite"/></ellipse>
 <circle id="stirRing" cx="195" cy="316" r="76" fill="none" stroke="#ffd166" stroke-width="6" stroke-linecap="round" stroke-dasharray="478" stroke-dashoffset="478" transform="rotate(-90 195 316)" opacity="0"/>
 </svg>
 <canvas id="fx"></canvas><div id="scorePop"></div>
@@ -146,6 +148,9 @@ function squash(){const c=$("cupWrap");c.classList.remove("squash");void c.getBo
 function teaColor(){let c=TYPES[S.type].color,t=TYPES[S.type].top;if(S.milk){c="#c98d54";t="#e0aa6e";if(S.type==="green"){c="#a8bd7a";t="#c2d194"}if(S.type==="coffee"){c="#8a5f3a";t="#a87c50"}}return[c,t]}
 function renderCup(){const f=mode==="drink"?(incoming?incoming.fill:80)*(1-sips/8):S.fill;const h=Math.max(0,Math.min(100,f))/100*96;const liq=$("teaLiquid"),top=$("teaTop");liq.setAttribute("y",366-h);liq.setAttribute("height",h+4);top.setAttribute("cy",366-h);top.setAttribute("opacity",h>3?1:0);const[c,t]=teaColor();liq.setAttribute("fill",c);top.setAttribute("fill",t);$("cupMouth").setAttribute("fill",h>3?t:"#6e3a10");$("steamG").setAttribute("opacity",h>8?1:0);$("gingerBits").setAttribute("opacity",S.ginger&&h>8?1:0);$("biscuitEl").setAttribute("opacity",S.biscuit?1:0)}
 function scorePop(txt){const el=$("scorePop");el.textContent=txt;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),2400)}
+const FUN={sugar:["চিনি পড়ল, মিষ্টি মুখ হবে","আরেক চামচ, প্রেম বাড়ল","চিনি দিয়ে মন জয়"],milk:["দুধে রং নরম, মনও নরম","সাদা মেঘ নেমে এল কাপে"],ginger:["আদা পড়ল, গলা গরম হবে","ঝাঁঝে চোখ খুলে যাবে"],bag:["টি ব্যাগ ডুবল, রং ধরল","আরেকটু ডোবাও, কড়া হোক"],biscuit:["বিস্কুট পাশে, আড্ডা জমবে","বিস্কুট ছাড়া চা অর্ধেক"],stir:["ঘুরল চামচ, জমল আড্ডা","নিজে মেশালে, স্বাদ দ্বিগুণ"],sip:["আহা, প্রাণ জুড়াল","চুমুকে চুমুকে গল্প","এই তো চায়ের মজা","আরেক চুমুক, মন ভালো"]};
+const fun=k=>FUN[k][Math.floor(Math.random()*FUN[k].length)];
+function totalScore(){let t=S.score||0;if(S.sugar)t+=6;if(S.milk)t+=5;if(S.ginger)t+=5;if(S.bag)t+=4;if(S.biscuit)t+=5;if(S.stirred)t+=10;return Math.min(100,Math.round(t*.82))}
 /* tray */
 const ICONS={
 sugar:'<svg viewBox="0 0 40 40"><ellipse cx="13" cy="24" rx="9" ry="6" fill="#d7dee6"/><rect x="19" y="20" width="17" height="4" rx="2" fill="#b9c2cc" transform="rotate(-24 19 20)"/><ellipse cx="13" cy="21" rx="6" ry="3.4" fill="#fff"/></svg>',
@@ -203,7 +208,7 @@ async function doSugar(){
  await anim(420,p=>{const e=easeIO(p);setT(sp,lerp(47,120,e),lerp(190,150,e)-Math.sin(e*Math.PI)*36,lerp(0,-18,e))});
  await anim(420,p=>{const e=easeIO(p);setT(sp,lerp(120,182,e),lerp(150,238,e),lerp(-18,24,e))});
  sfx.sugar();burst(195,262,26,"#ffffff",1.6,1.2);$("spoonSugar").setAttribute("opacity",0);
- S.sugar++;squash();vib(25);hint(S.sugar+" চামচ চিনি দিলে নিজে");
+ S.sugar++;squash();vib(25);hint(S.sugar+" চামচ চিনি, "+fun("sugar"));
  await anim(380,p=>{const e=easeIO(p);setT(sp,lerp(182,47,e),lerp(238,190,e)-Math.sin(e*Math.PI)*30,lerp(24,0,e))});
  sp.setAttribute("opacity",0);busy=false;refreshBadges();
 }
@@ -215,6 +220,10 @@ function startPour(){
  anim(380,p=>{const e=easeIO(p);setT(k,lerp(0,86,e),lerp(0,-96,e),lerp(0,38,e))}).then(()=>{$("stream").setAttribute("opacity",.95)});
  const tick=()=>{if(!pouring)return;const held=(performance.now()-pourStart)/1000;const fill=Math.min(112,held/2.6*100);
   S.fill=fill;$("gaugeFill").style.height=Math.min(100,fill)+"%";renderCup();
+  const hot=fill>=68&&fill<=88;$("gauge").classList.toggle("hot",hot);
+  if(hot&&Math.random()<.3)tone(880,.07,"triangle",.05);
+  if(fill>88){hint("সাবধান, উপচে পড়বে");if(Math.random()<.4)vib(12)}
+  else if(hot)hint("এখনই ছাড়ো, একদম ঠিক জায়গা");
   if(Math.random()<.5)burst(195,264,2,"#e8a06a",2,1.6);
   if(fill>=112){stopPour();return}pourRAF=requestAnimationFrame(tick)};
  pourRAF=requestAnimationFrame(tick);
@@ -230,7 +239,9 @@ async function stopPour(){
  else if(f>=45){sc=74;msg="আরেকটু ঢাললে ভালো হতো"}
  else{sc=48;msg="এত কম চা কে খায়, আবার ঢালো"}
  S.score=sc;S.poured=true;S.fill=Math.min(100,f);renderCup();squash();
- scorePop(sc+" নম্বর");hint(msg);if(sc>=85){sfx.good();burst(195,240,36,"#ffd166",3,3)}
+ scorePop(sc+" নম্বর");hint(msg);$("gauge").classList.remove("hot");
+ if(sc>=92){scorePop("দারুণ ঢালা, "+sc+" নম্বর");sfx.good();vib([30,50,30,50,60]);for(let i=0;i<5;i++)setTimeout(()=>burst(120+i*38,220,26,["#ffd166","#ff8fa3","#8be0a4","#7ec8ff","#ffb85c"][i],3.4,3.6),i*110)}
+ else if(sc>=85){sfx.good();burst(195,240,36,"#ffd166",3,3)}
  const k=$("kettle");await anim(420,p=>{const e=easeIO(p);setT(k,lerp(86,0,e),lerp(-96,0,e),lerp(38,0,e))});
  setTimeout(()=>$("gauge").classList.remove("show"),900);k.setAttribute("opacity",0);
  busy=false;refreshBadges();
@@ -242,7 +253,7 @@ async function doMilk(){
  await anim(400,p=>{const e=easeIO(p);setT(j,lerp(0,-52,e),lerp(0,-34,e),lerp(0,-34,e))});
  $("milkStream").setAttribute("opacity",.95);sfx.pour();
  await anim(700,p=>{if(p>.4&&!S.milk){S.milk=true;renderCup()}});
- $("milkStream").setAttribute("opacity",0);squash();burst(195,262,18,"#ffffff",2,1.6);hint("দুধ মিশে রংটা নরম হলো");vib(20);
+ $("milkStream").setAttribute("opacity",0);squash();burst(195,262,18,"#ffffff",2,1.6);hint(fun("milk"));vib(20);
  await anim(380,p=>{const e=easeIO(p);setT(j,lerp(-52,0,e),lerp(-34,0,e),lerp(-34,0,e))});
  j.setAttribute("opacity",0);busy=false;refreshBadges();
 }
@@ -250,7 +261,7 @@ async function doGinger(){
  if(S.ginger){hint("আদা দেওয়া হয়ে গেছে");return}
  busy=true;const g=$("gingerBits");g.setAttribute("opacity",1);
  await anim(520,p=>{const e=easeIO(p);setT(g,lerp(150,0,e),lerp(-120,0,e)+Math.sin(e*Math.PI)*-24,0)});
- setT(g,0,0,0);sfx.plop();sfx.splash();S.ginger=true;squash();burst(195,260,20,"#f2d38a",2.6,2);hint("আদা পড়ল, ঝাঁঝ হবে এবার");vib(25);
+ setT(g,0,0,0);sfx.plop();sfx.splash();S.ginger=true;squash();burst(195,260,20,"#f2d38a",2.6,2);hint(fun("ginger"));vib(25);
  busy=false;renderCup();refreshBadges();
 }
 async function doBag(){
@@ -258,7 +269,7 @@ async function doBag(){
  busy=true;const b=$("teabag");b.setAttribute("opacity",1);
  await anim(360,p=>setT(b,195,lerp(120,238,easeIO(p)),0));
  for(let i=0;i<3;i++){await anim(300,p=>setT(b,195,238+Math.sin(p*Math.PI)*22,Math.sin(p*Math.PI)*5));sfx.plop();burst(195,262,8,TYPES[S.type].top,1.8,1.4)}
- S.bag++;if(S.fill<30)S.fill=55;S.poured=true;renderCup();squash();hint("টি ব্যাগ ডোবালে, রং গাঢ় হলো");vib(20);
+ S.bag++;if(S.fill<30)S.fill=55;S.poured=true;renderCup();squash();hint(fun("bag"));vib(20);
  await anim(360,p=>setT(b,195,lerp(238,110,easeIO(p)),0));b.setAttribute("opacity",0);
  busy=false;refreshBadges();
 }
@@ -266,7 +277,7 @@ async function doBiscuit(){
  if(S.biscuit){const b=$("biscuitEl");busy=true;await anim(600,p=>{const e=Math.sin(p*Math.PI);setT(b,lerp(0,-58,e),lerp(0,-72,e),lerp(0,-24,e))});setT(b,0,0,0);sfx.plop();hint("বিস্কুট ডুবিয়ে খেলে");busy=false;return}
  busy=true;const b=$("biscuitEl");b.setAttribute("opacity",1);
  await anim(500,p=>{const e=easeIO(p);setT(b,lerp(70,0,e),lerp(-90,0,e),lerp(40,0,e))});
- setT(b,0,0,0);S.biscuit=true;sfx.tap();burst(272,362,14,"#e8b04b",2,1.6);hint("বিস্কুট রাখলে পাশে, আবার চাপলে ডোবাবে");vib(15);
+ setT(b,0,0,0);S.biscuit=true;sfx.tap();burst(272,362,14,"#e8b04b",2,1.6);hint(fun("biscuit")+", আবার চাপলে ডোবাবে");vib(15);
  busy=false;refreshBadges();
 }
 function startStir(){
@@ -284,15 +295,16 @@ function stirMove(clientX,clientY){
  if(lastAng!==null){let d=ang-lastAng;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;
   stirProg+=Math.abs(d);const p=Math.min(1,stirProg/(Math.PI*4));
   $("stirRing").setAttribute("stroke-dashoffset",478*(1-p));
-  const sp=$("spoon");setT(sp,195+Math.cos(ang)*34,262+Math.sin(ang)*10,20+Math.sin(ang)*14);
-  if(Math.random()<.25){sfx.stir();burst(195,262,2,"#ffd166",1.6,1.2)}
+  const sp=$("spoon");const lag=ang-.55;setT(sp,195+Math.cos(lag)*36,260+Math.sin(lag)*11,20+Math.sin(lag)*16);
+  burst(195+Math.cos(ang)*30,262+Math.sin(ang)*7,2,"rgba(255,220,170,.9)",1.2,.7);
+  if(Math.random()<.3){tone(1400+Math.min(900,Math.abs(d)*2600),.09,"sine",.045)}
   if(p>=1)finishStir();
  }
  lastAng=ang;
 }
 async function finishStir(){
  stirMode=false;S.stirred=true;sfx.clink();sfx.good();vib([25,40,25]);
- burst(195,250,40,"#ffd166",3.2,3);squash();hint("নিজে মিশিয়ে ফেললে, এবার পাঠাও");
+ burst(195,250,40,"#ffd166",3.2,3);squash();hint(fun("stir")+", এবার পাঠাও। মোট নম্বর "+totalScore());
  $("stirRing").setAttribute("opacity",0);
  const sp=$("spoon");await anim(350,p=>setT(sp,195,lerp(246,150,easeIO(p)),20));sp.setAttribute("opacity",0);
  refreshBadges();
@@ -303,8 +315,16 @@ function attachItem(b,act,label){
  b.addEventListener("pointerdown",e=>{e.preventDefault();audio();sx=e.clientX;sy=e.clientY;dragging=true;moved=false;b.classList.add("press");b.setPointerCapture(e.pointerId);
   if(act==="liquor"){startPour();return}});
  b.addEventListener("pointermove",e=>{if(!dragging||act==="liquor")return;
-  if(Math.hypot(e.clientX-sx,e.clientY-sy)>14){moved=true;const g=$("ghost");g.textContent=label;g.style.display="flex";g.style.left=e.clientX+"px";g.style.top=e.clientY+"px"}});
- const end=e=>{if(!dragging)return;dragging=false;b.classList.remove("press");$("ghost").style.display="none";
+  if(Math.hypot(e.clientX-sx,e.clientY-sy)>14){moved=true;const g=$("ghost");g.textContent=label;g.style.display="flex";
+   const r=$("scene").getBoundingClientRect(),cupX=r.left+r.width*.5,cupY=r.top+r.height*.68;
+   const near=Math.hypot(e.clientX-cupX,e.clientY-cupY)<r.width*.34;
+   g.classList.toggle("snap",near);$("dropRing").setAttribute("opacity",near?.95:.45);
+   const gx=near?lerp(e.clientX,cupX,.45):e.clientX,gy=near?lerp(e.clientY,cupY,.45):e.clientY;
+   g.style.left=gx+"px";g.style.top=gy+"px";g.style.transform=`translate(-50%,-60%) scale(${near?1.18:1})`}});
+ const end=e=>{if(!dragging)return;dragging=false;b.classList.remove("press");$("dropRing").setAttribute("opacity",0);
+  const g=$("ghost");g.classList.remove("snap");g.style.transform="translate(-50%,-60%)";
+  if(moved&&act!=="liquor"){const r=$("scene").getBoundingClientRect();g.style.transition="left .22s ease-in,top .22s ease-in,opacity .22s";g.style.left=(r.left+r.width*.5)+"px";g.style.top=(r.top+r.height*.62)+"px";g.style.opacity="0";setTimeout(()=>{g.style.display="none";g.style.transition="";g.style.opacity="1"},230)}
+  else g.style.display="none";
   if(act==="liquor"){stopPour();return}
   if(busy||stirMode)return;
   if(moved){const r=$("scene").getBoundingClientRect();const cupX=r.left+r.width*.5,cupY=r.top+r.height*.68;
@@ -326,7 +346,7 @@ function openShare(){
  if(!S.poured&&!S.bag){hint("আগে লিকার ঢেলে চা বানাও");sfx.bad();vib(40);return}
  if(!S.stirred){hint("মিশিয়ে নিলে চা-টা জমবে, তবু পাঠাতে পারো")}
  const p=prefill||{};
- openSheet(`<h2>কার জন্য বানালে?</h2><p>${esc(teaSummary())}. নাম লিখে দাওয়াতের link বানাও, তারপর Messenger বা WhatsApp-এ পাঠাও।</p>
+ openSheet(`<h2>কার জন্য বানালে?</h2><p>${esc(teaSummary())}.</p><div class="qcard" style="text-align:center"><b style="font-size:30px">${totalScore()} নম্বর</b><br>বন্ধুকে challenge দাও, পারলে এর চেয়ে বেশি করুক।</div><p>নাম লিখে দাওয়াতের link বানাও, তারপর Messenger বা WhatsApp-এ পাঠাও।</p>
  <div class="row2"><div><label>বন্ধুর নাম</label><input id="fTo" placeholder="যার জন্য" value="${esc(p.to||"")}"></div>
  <div><label>তোমার নাম</label><input id="fFrom" placeholder="তুমি" value="${esc(p.from||"")}"></div></div>
  <div class="row2"><div><label>তোমার শহর</label><input id="fCity" placeholder="তুমি যেখানে" value="${esc(p.fromCity||"")}"></div>
@@ -344,11 +364,11 @@ function openShare(){
  $("makeLink").onclick=()=>{
   const to=$("fTo").value.trim()||"বন্ধু",from=$("fFrom").value.trim()||"তোমার বন্ধু";
   const data={to,from,fromCity:$("fCity").value.trim(),toCity:$("fToCity").value.trim(),msg:$("fMsg").value.trim(),
-   type:S.type,sugar:S.sugar,fill:Math.round(S.fill),milk:S.milk,ginger:S.ginger,bag:S.bag,biscuit:S.biscuit,score:S.score,q:todayQ(),ts:Date.now()};
+   type:S.type,sugar:S.sugar,fill:Math.round(S.fill),milk:S.milk,ginger:S.ginger,bag:S.bag,biscuit:S.biscuit,score:S.score,total:totalScore(),q:todayQ(),ts:Date.now()};
   const url=location.origin+location.pathname+"#t="+encodeTea(data);
   const out=$("linkOut");out.style.display="block";out.textContent=url;
   const sb=$("shareBtns");sb.style.display="flex";
-  const text=`${to}, তোমার জন্য নিজে হাতে চা বানিয়েছি। ${teaSummary()}। খুলে চুমুক দাও: ${url}`;
+  const text=`${to}, তোমার জন্য নিজে হাতে চা বানিয়েছি। ${teaSummary()}। আমার মোট নম্বর ${totalScore()}, পারলে বেশি করে দেখাও। খুলে চুমুক দাও: ${url}`;
   $("waLink").href="https://wa.me/?text="+encodeURIComponent(text);
   $("copyLink").onclick=async()=>{try{await navigator.clipboard.writeText(url);$("copyLink").textContent="হয়েছে"}catch(e){out.textContent=url}};
   $("shareNow").onclick=async()=>{if(navigator.share){try{await navigator.share({title:"চা আড্ডা",text,url})}catch(e){}}else{try{await navigator.clipboard.writeText(text);$("shareNow").textContent="copy হয়েছে"}catch(e){}}};
@@ -365,7 +385,7 @@ function setupDrink(data){
  const cold=Date.now()-(data.ts||Date.now())>2*3600*1000;
  hint(cold?"চা ঠান্ডা হয়ে গেছে, গরম করে নাও":`${data.to||"বন্ধু"}, কাপে tap করে চুমুক দাও`);
  setTimeout(()=>openSheet(`<h2>${esc(data.to||"বন্ধু")}, তোমার জন্য চা এসেছে</h2>
-  <p><b>${esc(data.from||"বন্ধু")}</b> নিজে হাতে বানিয়েছে: ${esc(TYPES[S.type].name)}${S.sugar?", "+S.sugar+" চামচ চিনি":""}${S.milk?", দুধ":""}${S.ginger?", আদা":""}${S.biscuit?", বিস্কুট":""}${S.score?". ঢালায় "+S.score+" নম্বর":""}।</p>
+  <p><b>${esc(data.from||"বন্ধু")}</b> নিজে হাতে বানিয়েছে: ${esc(TYPES[S.type].name)}${S.sugar?", "+S.sugar+" চামচ চিনি":""}${S.milk?", দুধ":""}${S.ginger?", আদা":""}${S.biscuit?", বিস্কুট":""}${S.score?". ঢালায় "+S.score+" নম্বর":""}${data.total?". মোট নম্বর "+data.total+", পারলে বেশি করে দেখাও":""}।</p>
   ${data.msg?`<div class="qcard">${esc(data.msg)}</div>`:""}
   ${data.q?`<div class="qcard"><b>আড্ডার প্রশ্ন:</b> ${esc(data.q)}</div>`:""}
   <button class="big" id="startSip" type="button" style="width:100%">কাপ হাতে নাও</button>
@@ -376,7 +396,7 @@ function sip(){
  if(mode!=="drink"||sips>=8)return;
  sips++;sfx.sip();vib(30);squash();renderCup();burst(195,258,10,"#ffffff",2,2.2);
  const left=8-sips;
- if(left>0)hint("আহা, আর "+left+" চুমুক বাকি");
+ if(left>0)hint(fun("sip")+", আর "+left+" চুমুক বাকি");
  else finishDrink();
 }
 function reheat(){
