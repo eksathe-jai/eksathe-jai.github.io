@@ -37,6 +37,9 @@ nav button.rules-link{border-color:var(--accent2);color:#8a5a12;background:#fdf3
 .card.joined .count{color:var(--accent)}
 .card .badge{position:absolute;top:14px;right:14px;background:#d92d20;color:#fff;font-weight:800;font-size:14px;padding:6px 12px;border-radius:999px;box-shadow:0 2px 8px rgba(217,45,32,.35);white-space:nowrap}
 .card .badge.formed{background:var(--accent);box-shadow:0 2px 8px rgba(31,111,74,.35)}
+.card.past{opacity:.72;background:#f4f4f0}
+.card.past .badge{background:#6b7280;box-shadow:none}
+.card.past .btn{background:#9ca3af;box-shadow:none}
 .card.has-badge h3{padding-right:150px}
 .card h3{margin:0 0 4px;font-size:19px}
 .meta{color:var(--muted);font-size:14px}
@@ -342,16 +345,25 @@ const SPOTS={
 };
 const ICONS={walk:"🚶",library:"📚",tea:"☕",bazaar:"🧺",pizza:"🍕"};
 const ACTS=[
- {id:"walk",name:"সকালের হাঁটা",time:"সকাল ৭টা",spots:SPOTS.walk,paid:false,desc:"ভোরে একসাথে হাঁটা। দল থাকলে সকালে ওঠা হয়।"},
- {id:"library",name:"লাইব্রেরি যাই",time:"বিকেল ৪টা",spots:SPOTS.library,paid:false,desc:"বইয়ের জায়গায় একসাথে যাওয়া।"},
- {id:"tea",name:"চা খাই",time:"বিকেল ৪টা",spots:SPOTS.tea,paid:true,desc:"একা চা খেতে বিরক্ত লাগলে দলে যাও। নিজের ভাগ আগে নিশ্চিত করতে হবে, এখন টাকা নেওয়া হয় না।"},
- {id:"bazaar",name:"বাজার করি",time:"সকাল ৯টা",spots:SPOTS.bazaar,paid:false,desc:"বাজার একা করতে বিরক্ত লাগলে দলে যাও।"},
- {id:"pizza",name:"পিৎজা ভাগ",time:"সন্ধ্যা ৭টা",spots:SPOTS.pizza,paid:true,desc:"ছয় স্লাইস, তিনজন হলে জনপ্রতি দুই স্লাইস। নিজের ভাগ আগে নিশ্চিত করতে হবে, এখন টাকা নেওয়া হয় না।"}
+ {id:"walk",name:"সকালের হাঁটা",time:"সকাল ৭টা",hour:7,spots:SPOTS.walk,paid:false,desc:"ভোরে একসাথে হাঁটা। দল থাকলে সকালে ওঠা হয়।"},
+ {id:"library",name:"লাইব্রেরি যাই",time:"বিকেল ৪টা",hour:16,spots:SPOTS.library,paid:false,desc:"বইয়ের জায়গায় একসাথে যাওয়া।"},
+ {id:"tea",name:"চা খাই",time:"বিকেল ৪টা",hour:16,spots:SPOTS.tea,paid:true,desc:"একা চা খেতে বিরক্ত লাগলে দলে যাও। নিজের ভাগ আগে নিশ্চিত করতে হবে, এখন টাকা নেওয়া হয় না।"},
+ {id:"bazaar",name:"বাজার করি",time:"সকাল ৯টা",hour:9,spots:SPOTS.bazaar,paid:false,desc:"বাজার একা করতে বিরক্ত লাগলে দলে যাও।"},
+ {id:"pizza",name:"পিৎজা ভাগ",time:"সন্ধ্যা ৭টা",hour:19,spots:SPOTS.pizza,paid:true,desc:"ছয় স্লাইস, তিনজন হলে জনপ্রতি দুই স্লাইস। নিজের ভাগ আগে নিশ্চিত করতে হবে, এখন টাকা নেওয়া হয় না।"}
 ];
 const bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
 const mapLink=s=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(s+", রাজশাহী");
 let dayOffset=0, actFilter="all";
 function dateKey(off){const d=new Date();d.setDate(d.getDate()+off);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function slotPast(a,dk){
+ try{
+  const parts={};new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date()).forEach(x=>parts[x.type]=x.value);
+  const today=parts.year+"-"+parts.month+"-"+parts.day;
+  if(dk<today)return true;
+  if(dk>today)return false;
+  return (parseInt(parts.hour,10)%24)*60+parseInt(parts.minute,10)>=a.hour*60;
+ }catch(e){return false}
+}
 function myCode(){
  let c=DB.get("code",null);
  if(!c){const w=["পদ্মা","আম","নদী","সকাল","চা","বই","হাঁটা","মাঠ"];c=w[Math.floor(Math.random()*w.length)]+" "+bn(10+Math.floor(Math.random()*89));DB.set("code",c)}
@@ -380,21 +392,23 @@ function renderCards(){
   const mine=js.filter(j=>j.act===a.id&&j.date===dk&&(j.spot??a.spots[0])===spot);
   const joined=mine.some(j=>j.code===my);
   const n=mine.length;
-  const status=n>=3?"দল তৈরি হয়েছে":("আর "+bn(3-n)+" জন হলেই দল হবে");
-  const badge=n>=3?`<span class="badge formed">দল তৈরি হয়েছে</span>`:(n>=1?`<span class="badge">আর মাত্র ${bn(3-n)} জন বাকি</span>`:"");
-  const cls="card"+(badge?" has-badge":"")+(joined?" joined":((n===1||n===2)?" hot":""));
+  const past=slotPast(a,dk);
+  const status=past?"আজকের এই সময় পেরিয়ে গেছে, কাল বা পরশুর জন্য যোগ দাও":(n>=3?"দল তৈরি হয়েছে":("আর "+bn(3-n)+" জন হলেই দল হবে"));
+  const badge=past?`<span class="badge">সময় পেরিয়ে গেছে</span>`:(n>=3?`<span class="badge formed">দল তৈরি হয়েছে</span>`:(n>=1?`<span class="badge">আর মাত্র ${bn(3-n)} জন বাকি</span>`:""));
+  const cls="card"+(badge?" has-badge":"")+(past?" past":(joined?" joined":((n===1||n===2)?" hot":"")));
   return `<div class="${cls}">${badge}<h3>${spot}</h3>
   <div class="meta">${ICONS[a.id]} <b>${a.name}</b> · ${a.time} · <a class="map" target="_blank" rel="noopener" href="${mapLink(spot)}">মানচিত্রে দেখো</a></div>
   <div class="count">এই জায়গায় ${bn(n)} জন হয়েছে, সর্বোচ্চ ৭ জন। ${status}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.round(n/7*100)}%"></div></div>
-  ${n>=3?'<div class="small"><b>দলের চ্যাট খুলেছে।</b> যোগ দিলেই দলের সবার সঙ্গে কথা বলতে পারবে।</div>':`<div class="locked">আর ${bn(3-n)} জন হলেই দলের চ্যাট খুলবে, তখন সবাই একসাথে কথা বলতে পারবে।</div>`}
-  ${a.paid?`<label style="font-weight:400"><input type="checkbox" id="share-${a.id}-${si}" style="width:auto"> আমি নিজের ভাগ দিতে নিশ্চিত করছি</label>`:""}
-  ${DB.get("ageOk",false)?"":`<label style="font-weight:400"><input type="checkbox" id="age-${a.id}-${si}" style="width:auto"> আমার বয়স ১৮ বা তার বেশি</label>`}
+  ${past?'<div class="locked">আজকের এই সময়টা শেষ। কাল বা পরশু বেছে নিয়ে যোগ দাও।</div>':(n>=3?'<div class="small"><b>দলের চ্যাট খুলেছে।</b> যোগ দিলেই দলের সবার সঙ্গে কথা বলতে পারবে।</div>':`<div class="locked">আর ${bn(3-n)} জন হলেই দলের চ্যাট খুলবে, তখন সবাই একসাথে কথা বলতে পারবে।</div>`)}
+  ${!past&&a.paid?`<label style="font-weight:400"><input type="checkbox" id="share-${a.id}-${si}" style="width:auto"> আমি নিজের ভাগ দিতে নিশ্চিত করছি</label>`:""}
+  ${!past&&!DB.get("ageOk",false)?`<label style="font-weight:400"><input type="checkbox" id="age-${a.id}-${si}" style="width:auto"> আমার বয়স ১৮ বা তার বেশি</label>`:""}
   <div style="height:8px"></div>
-  <button class="btn" ${joined||n>=7?"disabled":""} onclick="joinAct('${a.id}',${si})">${joined?"✓ তুমি এই জায়গায় যোগ দিয়েছ":(n>=7?"জায়গা শেষ":"আমি যাব")}</button>
+  <button class="btn" ${joined||n>=7||past?"disabled":""} onclick="joinAct('${a.id}',${si})">${joined?"✓ তুমি এই জায়গায় যোগ দিয়েছ":(past?"সময় পেরিয়ে গেছে":(n>=7?"জায়গা শেষ":"আমি যাব"))}</button>
   </div>`})).join("");
 }
 function joinAct(id,si){
  const a=ACTS.find(x=>x.id===id), spot=a.spots[si];
+ if(slotPast(a,dateKey(dayOffset))){alert("আজকের এই সময় পেরিয়ে গেছে। কাল বা পরশুর জন্য যোগ দাও।");renderCards();return}
  if(!DB.get("ageOk",false)){const ageBox=document.getElementById("age-"+id+"-"+si);if(!ageBox||!ageBox.checked){alert("বয়স ১৮ বা তার বেশি হতে হবে।");return}DB.set("ageOk",true)}
  if(a.paid&&!document.getElementById("share-"+id+"-"+si).checked){alert("নিজের ভাগ আগে নিশ্চিত করো। এখন কোনো টাকা নেওয়া হয় না।");return}
  const js=joins(),dk=dateKey(dayOffset);
